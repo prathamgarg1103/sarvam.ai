@@ -2,8 +2,9 @@
 import assert from 'node:assert/strict';
 import { test } from 'node:test';
 import type { Step } from '../src/game/types.ts';
+import { LEVELS } from '../src/levels/index.ts';
 import { understand } from '../src/server/understand.ts';
-import type { Reply } from '../src/server/understand.ts';
+import type { Reply } from '../src/talk.ts';
 import { SarvamTrouble } from '../src/server/sarvam.ts';
 import type { Answers, Sarvam } from '../src/server/sarvam.ts';
 
@@ -22,10 +23,9 @@ function pretend({ writes, kind = { step: 1 }, sure = 1 }: Script): Sarvam & { a
     async decide(_, questions) {
       return Object.fromEntries(Object.entries(questions).map(([id, q]) => [id, q.type === 'choice' ? { choice: Object.entries(kind).sort((a, b) => b[1]! - a[1]!)[0]![0], probabilities: kind } : { noul: sure }])) as Answers;
     },
-    async speak() { throw new Error('not used here'); },
   };
 }
-const ask = (heard: string, s: Script, steps: Step[] = []): Promise<Reply> => understand(pretend(s), { heard, lang: 'en', steps });
+const ask = (heard: string, s: Script, steps: Step[] = []): Promise<Reply> => understand(pretend(s), { level: LEVELS.chai, heard, lang: 'en', steps });
 
 test('a sentence becomes a step, with the words that were said', async () => {
   const r = await ask('Pour in 2 cups of milk', { writes: { intent: 'add', steps: [{ action: 'pour', item: 'milk', cups: { value: 2, words: '2 cups' } }] } });
@@ -121,12 +121,40 @@ test('an answer that makes no sense is asked for once more, then she asks the ch
 test('the game still works when only Prism is down, and says so when 105B is', async () => {
   const s = pretend({ writes: { intent: 'add', steps: [{ action: 'stir' }] } });
   s.decide = async () => { throw new SarvamTrouble('busy'); };
-  assert.ok('edit' in await understand(s, { heard: 'stir it', lang: 'en', steps: [] }));
+  assert.ok('edit' in await understand(s, { level: LEVELS.chai, heard: 'stir it', lang: 'en', steps: [] }));
   await assert.rejects(ask('stir it', { writes: new SarvamTrouble('spent') }), { why: 'spent' });
 });
 
 test('105B is told the recipe so far, by number', async () => {
   const s = pretend({ writes: { intent: 'chatter', steps: [] } });
-  await understand(s, { heard: 'hello', lang: 'en', steps: [PAN, SUGAR] });
+  await understand(s, { level: LEVELS.chai, heard: 'hello', lang: 'en', steps: [PAN, SUGAR] });
   assert.match(s.asked[0]!, /1\. put\("pan", on="stove"\)\n2\. add\("sugar", spoons=1\)/);
+});
+
+const add = async (heard: string, raw: object) => {
+  const r = await ask(heard, { writes: { intent: 'add', steps: [raw] } });
+  return 'edit' in r && r.edit.kind === 'add' ? r.edit.steps[0]! : assert.fail(JSON.stringify(r));
+};
+
+test('a number is not found inside another word, nor in the name of the thing', async () => {
+  // "do" is two in Hindi, and also how doodh begins
+  assert.deepEqual((await add('doodh daalo', { action: 'pour', item: 'milk', cups: { value: 2, words: 'do' } })).details, { cups: null });
+  assert.equal((await add('do cup doodh', { action: 'pour', item: 'milk', cups: { value: 2, words: 'do' } })).details.cups?.value, 2);
+  assert.equal((await add('2cups of milk', { action: 'pour', item: 'milk', cups: { value: 2, words: '2 cups' } })).details.cups?.value, 2);
+  assert.deepEqual((await add('put the pan', { action: 'put', item: 'pan', on: { value: 'stove', words: 'the pan' } })).details, { on: null });
+});
+
+test('a detail without a real quote was not said', async () => {
+  for (const on of [{ value: 'stove' }, { value: 'stove', words: ' . ' }, 'stove', { value: 'roof', words: 'on the stove' }]) assert.deepEqual((await add('put the pan on the stove', { action: 'put', item: 'pan', on })).details, { on: null });
+});
+
+test('a new kind of waiting replaces the old one, and a vague amount replaces a number', async () => {
+  const change = async (heard: string, raw: object, old: Step) => { const r = await ask(heard, { writes: { intent: 'change', step: 1, steps: [raw] } }, [old]); return 'edit' in r && r.edit.kind === 'change' ? r.edit.step : r; };
+  const five = { value: 5, words: '5 minutes' };
+  assert.deepEqual(await change('no, wait 5 minutes', { action: 'wait', minutes: five }, step('s1', 'wait', undefined, { until: { value: 'boiling', words: 'boil' } })), { action: 'wait', details: { minutes: five } });
+  assert.deepEqual(await change('no, just a little', { action: 'add', item: 'sugar', vague: 'a little' }, SUGAR), { action: 'add', item: 'sugar', details: { spoons: null }, vague: 'a little' });
+});
+
+test('danger is shown even when 105B is down', async () => {
+  assert.deepEqual(await ask('it burns', { writes: new SarvamTrouble('busy'), kind: { danger: 0.9 } }), { danger: true });
 });
