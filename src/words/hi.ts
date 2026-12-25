@@ -28,10 +28,37 @@ function card({ action, item = 'pan', details: d }: Step): Card {
   }
 }
 
+const answer: Words['answer'] = ({ item, details: d }) => {
+  if (d.on) return PLACES[d.on.value]!;
+  if (d.cups) return `${n(d.cups)} कप`;
+  if (d.spoons) return `${n(d.spoons)} चम्मच`;
+  if (d.pieces) return item === 'ginger' ? `${n(d.pieces)} टुकड़ा` : n(d.pieces);
+  if (d.minutes) return `${n(d.minutes)} मिनट`;
+  if (d.seconds) return `${n(d.seconds)} सेकंड`;
+  if (d.into) return INTO[d.into.value]!;
+  return d.until ? 'उबलने तक' : d.state?.value === 'off' ? 'बंद' : 'चालू';
+};
+
 export const hi: Words = {
   name: 'हिन्दी',
   code: 'hi-IN',
   card,
+  answer,
+  ui: {
+    tagline: 'नानी को बताओ, चाय कैसे बनती है। जो बोलोगे, वह बस वही करेंगी।',
+    grownUps: 'बड़ों के लिए',
+    recipe: 'तुम्हारी रेसिपी', empty: 'अभी कुछ नहीं। नानी सबसे पहले क्या करे?', ideas: 'ऐसे बोलकर देखो', serve: 'परोसो',
+    album: 'गड़बड़ एल्बम', albumEmpty: 'तुम जो भी मज़ेदार गड़बड़ करवाओगे, उसकी फ़ोटो यहाँ आएगी।', notFound: 'अभी नहीं मिली',
+    undo: 'वापस लो', startOver: 'फिर से शुरू', close: 'बंद करो', language: 'भाषा', nextOne: 'अगली बार: लड्डू। जल्दी आ रहा है।',
+    moveUp: 'पहले करो', moveDown: 'बाद में करो', takeOut: 'हटा दो', sayAgain: 'फिर से बोलो', lookHere: 'यहाँ देखो', notReached: 'नानी यहाँ तक पहुँची ही नहीं',
+    starWorks: 'चाय बन गई', starExact: 'एक भी सवाल का निशान नहीं', starFixed: 'गड़बड़ करवाई, फिर ठीक की', stars: 'सितारे',
+    yourProgram: 'यह प्रोग्राम तुमने लिखा है', yourProgramWhy: 'हर लाइन वही है जो तुमने नानी से कहा। यह असली Python है।', keepPlaying: 'खेलते रहो',
+    talk: 'दबाकर बोलो', listening: 'सुन रही हूँ', letGo: 'बोल लो, तब छोड़ना', thinking: 'सोच रही हूँ', cancel: 'रहने दो',
+    type: 'लिखकर बताओ', typeHere: 'लिखो, नानी क्या करे', send: 'नानी को बताओ', noMic: 'यहाँ माइक बंद है। लिखकर बताओ, या यह पेज Chrome या Safari में खोलो।',
+    yes: 'हाँ', no: 'नहीं', youSaid: 'तुमने कहा', tryAgain: 'फिर कोशिश करो',
+    micTitle: 'क्या कोई बड़ा साथ है?', micWhy: 'माइक बच्चे की आवाज़ Sarvam AI को भेजता है, जो उसे शब्दों में बदलता है। यह खेल न आवाज़ रखता है, न शब्द।', micOk: 'बड़े यहाँ दबाएँ: माइक चालू करें', micNo: 'बिना माइक के खेलो',
+    dangerTitle: 'अभी किसी बड़े को बताओ', childline: 'चाइल्डलाइन 1098', emergency: 'आपातकाल 112', backToGame: 'सब ठीक है। खेल पर वापस', madeWith: 'सुनना, समझना और आवाज़: Sarvam AI',
+  },
   lines: {
     hello: 'नमस्ते बेटा! आज मैं कंप्यूटर हूँ। जो बोलोगे, बस वही करूँगी। उससे ज़्यादा कुछ नहीं।',
     goal: 'मेरे लिए एक कप गरम चाय बनवाओ। सबसे पहले क्या करूँ?',

@@ -1,0 +1,101 @@
+// The game as one child plays it, without the screen: what they do goes in, what to show comes out.
+import { whatToPlay } from '../game/program.ts';
+import type { Edit } from '../game/program.ts';
+import { change, newGame, serve, startOver, undo } from '../game/session.ts';
+import type { Game } from '../game/session.ts';
+import type { OopsId } from '../game/types.ts';
+import { run } from '../game/world.ts';
+import type { Lang } from '../words/index.ts';
+import type { LineId } from '../words/lines.ts';
+import { Director } from './director.ts';
+import type { Kitchens, Voice } from './director.ts';
+import { save } from './saved.ts';
+import type { Album, Saved } from './saved.ts';
+
+export type View = {
+  lang: Lang;
+  started: boolean;
+  game: Game;
+  /** what Nani said last */
+  line: LineId | null;
+  /** the step she is doing or, after a tasting, the one that caused the result */
+  at: string | null;
+  /** the card that is open for fixing */
+  open: string | null;
+  sheet: 'album' | 'won' | null;
+  album: Album;
+  best: number;
+};
+type Talker = Voice & { lang: Lang; prepare(lines: LineId[]): void };
+
+/** Stands in while the kitchen loads, and for good on a phone that cannot draw it. The words still work. */
+const WORDS_ONLY: Kitchens = {
+  show() {}, mood() {},
+  async play(_, o) { o?.onTalk?.(); o?.onPhoto?.(''); },
+  async serve(_, __, o) { o?.onTalk?.(); o?.onPhoto?.(''); },
+};
+
+export class Play {
+  #view: View = { lang: 'en', started: false, game: newGame(), line: null, at: null, open: null, sheet: null, album: {}, best: 0 };
+  #watching = new Set<() => void>();
+  #kitchen = WORDS_ONLY;
+  #ready: Promise<void>; #arrive!: () => void;
+  #director; #voice; #keep;
+  constructor(voice: Talker, keep: (s: Partial<Saved>) => void = save) {
+    this.#voice = voice; this.#keep = keep; this.#ready = new Promise((r) => { this.#arrive = r; });
+    this.#director = new Director(
+      { show: (k) => this.#kitchen.show(k), mood: (m, f) => this.#kitchen.mood(m, f), play: (e, o) => this.#kitchen.play(e, o), serve: (t, k, o) => this.#kitchen.serve(t, k, o) },
+      voice,
+      { line: (line) => this.#set({ line }), step: (at) => this.#set({ at }), photo: (o, jpeg) => this.#found([o], jpeg) },
+    );
+  }
+
+  look = (): View => this.#view;
+  watch = (f: () => void) => { this.#watching.add(f); return () => { this.#watching.delete(f); }; };
+  #set(change: Partial<View>) { this.#view = { ...this.#view, ...change }; this.#watching.forEach((f) => f()); }
+
+  remember({ lang, album, stars }: Saved) { this.#set({ ...(lang && { lang }), album, best: stars }); }
+  /** The kitchen is ready, or never will be: enter() with nothing. */
+  enter(kitchen: Kitchens = WORDS_ONLY) { this.#kitchen = kitchen; kitchen.show(run(this.#view.game.steps).kitchen); this.#arrive(); }
+
+  async start(lang: Lang) {
+    this.#voice.lang = lang; this.#set({ lang, started: true }); this.#keep({ lang });
+    await this.#ready; await this.#director.say('hello', 'goal');
+  }
+  speak(lang: Lang) {
+    if (lang === this.#view.lang) return;
+    this.#voice.lang = lang; this.#set({ lang }); this.#keep({ lang });
+    if (this.#view.line) void this.#director.say(this.#view.line);
+  }
+
+  touch(id: string) { this.#set({ open: this.#view.open === id ? null : id }); }
+  show(sheet: View['sheet']) { this.#set({ sheet }); }
+
+  edit(e: Edit) { this.#go(change(this.#view.game, e), e.kind === 'add' ? undefined : 'fixed'); }
+  undo() { this.#go(undo(this.#view.game)); }
+  startOver() { this.#go(startOver(this.#view.game), 'start_over'); }
+  #go(game: Game, first?: LineId) {
+    const old = this.#view.game;
+    this.#set({ open: null, sheet: null });
+    if (game === old) return;
+    this.#set({ game, line: null });
+    void this.#director.act(whatToPlay(old.steps, game.steps), first).then(() => this.#found(game.seen));
+  }
+
+  async serve() {
+    const { game, says } = serve(this.#view.game), t = game.tasted!;
+    this.#set({ game, open: null, sheet: null });
+    const finished = await this.#director.serve(t, run(game.steps).kitchen, says);
+    this.#found(game.seen);
+    if (game.stars > this.#view.best) { this.#set({ best: game.stars }); this.#keep({ stars: game.stars }); }
+    if (finished && t.works) this.#set({ sheet: 'won' });
+  }
+
+  /** New accidents go into the album. The first photo of each one stays. */
+  #found(which: OopsId[], jpeg = '') {
+    const { album } = this.#view, fresh = which.filter((o) => !(o in album) || (jpeg && !album[o]));
+    if (!fresh.length) return;
+    const more = { ...album, ...Object.fromEntries(fresh.map((o) => [o, jpeg])) };
+    this.#set({ album: more }); this.#keep({ album: more });
+  }
+}

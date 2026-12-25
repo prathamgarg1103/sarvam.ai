@@ -36,9 +36,9 @@ export class Stage {
   /** Show this kitchen at once. Whatever she was doing stops. */
   show(kitchen) { this.stopJob(); this.k = kitchen; }
   /** Act out one event. Resolves when she is done. */
-  play(event, { speed = 1 } = {}) { this.stopJob(); this.k = event.before; return this.begin(ACTS[event.act](this, event), event.after, speed); }
+  play(event, options = {}) { this.stopJob(); this.k = event.before; return this.begin(ACTS[event.act](this, event), event.after, options); }
   /** Taste it: the ending the rules decided on. */
-  serve(tasting, kitchen) { this.stopJob(); this.k = kitchen; const act = tasteAct(this, tasting, kitchen); return this.begin(act, act.end ?? kitchen, 1); }
+  serve(tasting, kitchen, options = {}) { this.stopJob(); this.k = kitchen; const act = tasteAct(this, tasting, kitchen); return this.begin(act, act.end ?? kitchen, options); }
   /** 'idle' | 'listen' | 'think' | 'talk', and the face to pull while she talks */
   mood(mode, face = null) { this.mode = mode; this.face = face; }
   start() { if (this.running) return; this.running = true; let last = 0; const loop = (now) => { if (!this.running) return; this.raf = requestAnimationFrame(loop); this.tick(Math.min(.05, (now - last) / 1000 || 0)); last = now; this.draw(); }; this.raf = requestAnimationFrame(loop); }
@@ -51,13 +51,21 @@ export class Stage {
   }
 
   // ---------- the clockwork ----------
-  begin(act, end, speed) { return new Promise((done) => { this.job = { act, end, speed, t: 0, said: 0, done }; }); }
+  /** onTalk: the moment her line should start. onPhoto: a small picture of the last moment. */
+  begin(act, end, { speed = 1, onTalk, onPhoto }) { return new Promise((done) => { this.job = { act, end, speed, onTalk, onPhoto, t: 0, said: 0, done }; }); }
   stopJob() { const j = this.job; this.job = null; this.K.grains.on = [0, -1]; if (j) { this.k = j.end; j.done(); } }
   tick(dt) {
     this.t += dt; const j = this.job; if (!j) return;
     j.t += dt * j.speed; const s = j.act.sounds ?? [];
     while (j.said < s.length && s[j.said][0] <= j.t) { if (j.speed <= 1.5) this.onSound(s[j.said][1]); j.said++; }
-    if (j.t >= j.act.dur) this.stopJob();
+    if (j.onTalk && j.t >= (j.act.talk ?? .1)) { const talk = j.onTalk; j.onTalk = null; talk(); }
+    if (j.t < j.act.dur) return;
+    if (j.onPhoto) { j.t = j.act.dur - .02; this.draw(); j.onPhoto(this.photo()); }
+    if (this.job === j) this.stopJob();
+  }
+  photo(size = 168) {
+    const c = document.createElement('canvas'), { width: w, height: h } = this.canvas, side = Math.min(w, h); c.width = c.height = size;
+    const x = c.getContext('2d'); x.imageSmoothingEnabled = false; x.drawImage(this.canvas, (w - side) / 2, h - side, side, side, 0, 0, size, size); return c.toDataURL('image/jpeg', .82);
   }
 
   draw() {
@@ -192,7 +200,7 @@ function gas(S, e) {
 
 function boil(S, e) {
   const over = e.act === 'boil_over', b = over ? 3.4 : 2.5;
-  return { dur: b, cam: over ? 'low' : 'work', sounds: [[.2, 'tick'], [.6, 'tick'], [1, 'bubble'], ...(over ? [[1.7, 'gush'], [2.3, 'splat']] : [[1.7, 'bubble']])], draw(t) {
+  return { dur: b, talk: over ? 1.5 : 1.3, cam: over ? 'low' : 'work', sounds: [[.2, 'tick'], [.6, 'tick'], [1, 'bubble'], ...(over ? [[1.7, 'gush'], [2.3, 'splat']] : [[1.7, 'bubble']])], draw(t) {
     S.minutes = seg(t, .1, over ? 2 : 1.5) * (over ? 180 : 60); const v = seg(t, .7, 1.8); S.flame(1 + v * .25); S.fill('pan', e.before.inPan, v > .5); S.boiling(over ? v * 1.6 : v * (1.25 - .7 * seg(t, 2, 2.5))); S.K.steam.obj.visible = t > .9; if (over) S.foaming(seg(t, 1.5, 3));
     return over ? { pose: t > 1.7 ? 'gasp' : 'crossed', face: t > 1.6 ? 'shock' : 'bored' } : { pose: t > 1.5 ? 'cheer' : 'crossed', face: t > 1.4 ? 'excited' : 'normal', look: -1 };
   } };
@@ -238,7 +246,7 @@ function tasteAct(S, { line }, k) {
   if (line === 'taste_no_cup' && !k.onTable && wet(k.inPan)) { const after = { ...k, onTable: true }; return { ...serveOut(S, { act: 'fill_table', before: k, after }), end: after }; }
   const R = REACT[line] ?? REACT.taste_empty, o = S.K.cup, sips = k.inCup && wet(k.inCup) > 0 && k.cup === 'table', home = SPOTS.cup.table, r0 = sips ? 1.9 : .5;
   const react = (t) => ({ pose: R.pose, face: R.face, party: R.party, shake: R.shake, chew: R.chews ? (Math.sin(t * 16) > 0 ? .3 : 0) : 0, eyes: R.chews ? 'half' : undefined });
-  return { dur: r0 + 1.8, cam: sips ? 'face' : 'wide', sounds: [...(sips ? [[.25, 'pick'], [1.05, 'sip']] : []), [r0, R.sound]], draw(t) {
+  return { dur: r0 + 1.8, talk: r0, cam: sips ? 'face' : 'wide', sounds: [...(sips ? [[.25, 'pick'], [1.05, 'sip']] : []), [r0, R.sound]], draw(t) {
     if (!sips) return t < r0 ? { pose: 'look_down', face: 'think' } : react(t);
     const go = hold(t, .26, .85, 1.55, 1.95), tip = hold(t, .85, 1.15, 1.4, 1.6), mouth = S.nani.j.head.localToWorld(V([0, .17, .31])), a = -(12 + tip * 38) * D, y = .165 * Math.cos(a) + .06 * Math.sin(a), z = .165 * Math.sin(a) - .06 * Math.cos(a);
     set(o, between(home, { p: [mouth.x, mouth.y - y, mouth.z - z], r: [a / D, 0, 0] }, go, 0)); S.K.cupSteam.obj.visible = go < .05 && !!k.inCup.hot;

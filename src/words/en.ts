@@ -24,10 +24,37 @@ function card({ action, item = 'pan', details: d }: Step): Card {
   }
 }
 
+const answer: Words['answer'] = ({ item, details: d }) => {
+  if (d.on) return `On the ${d.on.value}`;
+  if (d.cups) return many(d.cups, 'cup');
+  if (d.spoons) return many(d.spoons, 'spoon');
+  if (d.pieces) return many(d.pieces, item === 'ginger' ? 'piece' : 'pod');
+  if (d.minutes) return many(d.minutes, 'minute');
+  if (d.seconds) return many(d.seconds, 'second');
+  if (d.into) return `Into the ${d.into.value}`;
+  return d.until ? 'Until it boils' : d.state?.value === 'off' ? 'Off' : 'On';
+};
+
 export const en: Words = {
   name: 'English',
   code: 'en-IN',
   card,
+  answer,
+  ui: {
+    tagline: 'Tell Nani how to make chai. She does exactly what you say, and nothing more.',
+    grownUps: 'For grown-ups',
+    recipe: 'Your recipe', empty: 'Nothing yet. What should Nani do first?', ideas: 'Try saying', serve: 'Serve',
+    album: 'Oops album', albumEmpty: 'Every silly accident you cause gets a photo here.', notFound: 'Not found yet',
+    undo: 'Undo', startOver: 'Start over', close: 'Close', language: 'Language', nextOne: 'Next: laddoos. Coming soon.',
+    moveUp: 'Do it earlier', moveDown: 'Do it later', takeOut: 'Take it out', sayAgain: 'Say it again', lookHere: 'Look here', notReached: 'She never got to this one',
+    starWorks: 'The chai works', starExact: 'No question marks left', starFixed: 'Caused an accident, then fixed it', stars: 'stars',
+    yourProgram: 'You wrote this program', yourProgramWhy: 'Every line is something you told Nani. This is real Python.', keepPlaying: 'Keep playing',
+    talk: 'Hold and talk', listening: 'I am listening', letGo: 'Let go when you have said it', thinking: 'Thinking', cancel: 'Cancel',
+    type: 'Type instead', typeHere: 'Type what Nani should do', send: 'Tell Nani', noMic: 'The mic is blocked here. Type instead, or open this page in Chrome or Safari.',
+    yes: 'Yes', no: 'No', youSaid: 'You said', tryAgain: 'Try again',
+    micTitle: 'Is a grown-up here?', micWhy: 'The mic sends what your child says to Sarvam AI, which turns it into words. This game never saves the voice or the words.', micOk: 'I am the grown-up. Turn on the mic', micNo: 'Play without the mic',
+    dangerTitle: 'Tell a grown-up now', childline: 'Childline 1098', emergency: 'Emergency 112', backToGame: 'Everything is fine. Back to the game', madeWith: 'Hearing, understanding and voice by Sarvam AI',
+  },
   lines: {
     hello: 'Namaste, beta! Today I am a computer. I do exactly what you say, and nothing more.',
     goal: 'Make me one hot cup of chai. What do I do first?',
