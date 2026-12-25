@@ -10,6 +10,12 @@ Being built for the Sarvam Year-End Hackathon, 25 to 29 December 2026, in the tr
 - **Typing to Nani**, in your own words, when the server has a Sarvam key. This part is new: it has passed its tests with pretend answers and has not been tried with the live service yet.
 - **Still being built:** the button to talk (the server already takes a clip), her recorded voice (for now she makes a short mumble and her words are on screen), and Levels 2 to 5.
 
+## Try typing these
+
+- `put the pan on the stove`
+- `pour in 2 cups of milk`
+- `pour in the milk` (leave out the amount, and see the `???` appear)
+
 ## How to play
 
 1. Pick a language.
