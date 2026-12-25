@@ -1,6 +1,6 @@
 // The child's program: how it is edited, how it reads as Python, and how many stars it earns.
 import { run, taste } from './world.ts';
-import type { OopsId, Step } from './types.ts';
+import type { GameEvent, OopsId, Step } from './types.ts';
 
 export type NewStep = Omit<Step, 'id'>;
 export type Edit =
@@ -41,6 +41,12 @@ export function applyEdit(steps: Step[], edit: Edit): Step[] {
   if (edit.kind === 'remove') return without;
   const to = Math.min(Math.max(0, edit.to), without.length);
   return [...without.slice(0, to), old, ...without.slice(to)];
+}
+
+/** What to act out after a change: only the new steps, or everything again, quickly up to the change at `from`. */
+export function whatToPlay(old: Step[], now: Step[]): { reset: boolean; events: GameEvent[]; from: number } {
+  const differs = now.findIndex((s, i) => JSON.stringify(s) !== JSON.stringify(old[i])), same = differs < 0 ? now.length : differs, { events } = run(now);
+  return same === old.length ? { reset: false, events: events.slice(same), from: 0 } : { reset: true, events, from: Math.min(same, events.length) };
 }
 
 export const hasGaps = (steps: Step[]): boolean => steps.some((s) => Object.values(s.details).includes(null));

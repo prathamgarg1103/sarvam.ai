@@ -55,6 +55,15 @@ export function cleanStep(raw: unknown): NewStep | null {
   return { action, ...(item && { item }), details, ...vague };
 }
 
+/** The ways to finish or change a step by tapping, each a whole step. */
+export function answers(s: NewStep): NewStep[] {
+  const need = needs(s.action, s.item);
+  const ways: [string, string | number][] = s.action === 'wait' ? [['until', 'boiling'], ['minutes', 5], ['minutes', 30]]
+    : need === null ? [] : need in MOST ? [1, 2, 3].map((n) => [need, n]) : need === 'into' ? [['into', 'cup']] : need === 'state' ? [['state', 'on'], ['state', 'off']]
+    : s.item === 'pan' ? [['on', 'stove'], ['on', 'table']] : s.item === 'cup' ? [['on', 'table']] : [['on', 'cup'], ['on', 'table']];
+  return ways.map(([k, value]) => cleanStep({ ...s, vague: undefined, details: { ...(s.action === 'wait' ? {} : s.details), [k]: { value, words: '' } } })!);
+}
+
 export type Idea = { id: string; step: NewStep; /** the accident it is likely to cause */ oops?: OopsId };
 
 const idea = (id: string, action: Action, item: Item | undefined, details: Record<string, string | number | null>, oops?: OopsId): Idea => ({
