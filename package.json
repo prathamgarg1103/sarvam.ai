@@ -1,0 +1,30 @@
+{
+  "name": "nani-py",
+  "version": "0.1.0",
+  "private": true,
+  "type": "module",
+  "description": "Teach Nani to make chai, out loud. She does exactly what you say and nothing more.",
+  "scripts": {
+    "dev": "next dev --port 3210",
+    "build": "next build",
+    "start": "next start --port 3210",
+    "test": "node --test --test-reporter=dot 'tests/**/*.test.ts'",
+    "types": "tsc --noEmit"
+  },
+  "engines": {
+    "node": ">=22.18"
+  },
+  "dependencies": {
+    "next": "16.5.3",
+    "react": "19.3.1",
+    "react-dom": "19.3.1",
+    "three": "0.188.0"
+  },
+  "devDependencies": {
+    "@types/node": "26.6.12",
+    "@types/react": "19.3.4",
+    "@types/react-dom": "19.3.0",
+    "@types/three": "0.188.0",
+    "typescript": "7.1.2"
+  }
+}
