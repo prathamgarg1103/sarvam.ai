@@ -52,7 +52,7 @@ export const hi: Words = {
     undo: 'वापस लो', startOver: 'फिर से शुरू', close: 'बंद करो', language: 'भाषा', nextOne: 'अगली बार: लड्डू। जल्दी आ रहा है।',
     moveUp: 'पहले करो', moveDown: 'बाद में करो', takeOut: 'हटा दो', sayAgain: 'फिर से बोलो', lookHere: 'यहाँ देखो', notReached: 'नानी यहाँ तक पहुँची ही नहीं',
     starWorks: 'चाय बन गई', starExact: 'एक भी सवाल का निशान नहीं', starFixed: 'गड़बड़ करवाई, फिर ठीक की', stars: 'सितारे',
-    yourProgram: 'यह प्रोग्राम तुमने लिखा है', yourProgramWhy: 'हर लाइन वही है जो तुमने नानी से कहा। यह असली Python है।', keepPlaying: 'खेलते रहो',
+    yourProgram: 'यह प्रोग्राम तुमने लिखा है', yourProgramWhy: 'हर लाइन वही है जो तुमने नानी से कहा, बस Python में लिखी हुई।', keepPlaying: 'खेलते रहो',
     talk: 'दबाकर बोलो', listening: 'सुन रही हूँ', letGo: 'बोल लो, तब छोड़ना', thinking: 'सोच रही हूँ', cancel: 'रहने दो',
     type: 'लिखकर बताओ', typeHere: 'लिखो, नानी क्या करे', send: 'नानी को बताओ', noMic: 'यहाँ माइक बंद है। लिखकर बताओ, या यह पेज Chrome या Safari में खोलो।',
     yes: 'हाँ', no: 'नहीं', youSaid: 'तुमने कहा', tryAgain: 'फिर कोशिश करो',

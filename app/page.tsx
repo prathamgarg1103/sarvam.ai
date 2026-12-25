@@ -1,1 +1,3 @@
-export default function Page() { return <main>nani.py</main>; }
+import { NaniGame } from '../src/ui/game.tsx';
+
+export default function Page() { return <NaniGame />; }

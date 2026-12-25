@@ -264,7 +264,7 @@ export const naniTheme = {
       },
       "heading": {
         "family": "var(--font-body)",
-        "weight": 700
+        "weight": "700"
       },
       "code": {
         "family": "var(--font-code)"

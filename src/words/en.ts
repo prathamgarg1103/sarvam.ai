@@ -48,7 +48,7 @@ export const en: Words = {
     undo: 'Undo', startOver: 'Start over', close: 'Close', language: 'Language', nextOne: 'Next: laddoos. Coming soon.',
     moveUp: 'Do it earlier', moveDown: 'Do it later', takeOut: 'Take it out', sayAgain: 'Say it again', lookHere: 'Look here', notReached: 'She never got to this one',
     starWorks: 'The chai works', starExact: 'No question marks left', starFixed: 'Caused an accident, then fixed it', stars: 'stars',
-    yourProgram: 'You wrote this program', yourProgramWhy: 'Every line is something you told Nani. This is real Python.', keepPlaying: 'Keep playing',
+    yourProgram: 'You wrote this program', yourProgramWhy: 'Every line is something you told Nani, written in Python.', keepPlaying: 'Keep playing',
     talk: 'Hold and talk', listening: 'I am listening', letGo: 'Let go when you have said it', thinking: 'Thinking', cancel: 'Cancel',
     type: 'Type instead', typeHere: 'Type what Nani should do', send: 'Tell Nani', noMic: 'The mic is blocked here. Type instead, or open this page in Chrome or Safari.',
     yes: 'Yes', no: 'No', youSaid: 'You said', tryAgain: 'Try again',
