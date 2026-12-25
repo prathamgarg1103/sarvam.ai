@@ -1,0 +1,13 @@
+# secrets: the Sarvam key lives here and must never be committed
+.env*
+!.env.example
+
+node_modules/
+.next/
+out/
+.vercel/
+*.tsbuildinfo
+next-env.d.ts
+.DS_Store
+coverage/
+recordings/
