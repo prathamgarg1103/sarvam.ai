@@ -66,7 +66,7 @@ export function buildKitchen(scene) {
   put('night', plane(1.68, 1.2, { tex: sky(true), lit: 0, alpha: .999, at: [0, 2.12, -1.58], affine: false }));
   const flowers = []; for (let i = 0; i < 30; i++) { const u = i / 29, x = -1.75 + u * 3.5; flowers.push(ball(.062, { c: ['#ff9a1f', '#ffc21f'][i % 2], detail: 0, at: [x, 2.98 - Math.abs(Math.sin(u * Math.PI * 3)) * .2, -1.5] })); }
   scene.add(bake(group({}, ...flowers)));
-  const clock = put('clock', group({ at: [1.25, 2.3, -1.56] }, cyl(.21, .21, .05, { c: '#c2362f', seg: 16, rot: [90, 0, 0] }), cyl(.175, .175, .06, { c: '#fffaf0', seg: 16, rot: [90, 0, 0] })));
+  const clock = put('clock', group({ at: [1.25, 2.15, -1.56] }, cyl(.21, .21, .05, { c: '#c2362f', seg: 16, rot: [90, 0, 0] }), cyl(.175, .175, .06, { c: '#fffaf0', seg: 16, rot: [90, 0, 0] })));
   for (let i = 0; i < 12; i += 3) clock.add(box(.02, .04, .01, { c: '#4a3a3a', at: [Math.sin(i / 6 * Math.PI) * .145, Math.cos(i / 6 * Math.PI) * .145, .035] }));
   bake(clock);
   clock.big = group({ at: [0, 0, .045] }, box(.018, .13, .01, { c: '#2a2a33', at: [0, .06, 0] })); clock.small = group({ at: [0, 0, .04] }, box(.024, .085, .01, { c: '#2a2a33', at: [0, .04, 0] })); clock.add(clock.big, clock.small);
