@@ -1,0 +1,9 @@
+/* a sheet of paper on the kitchen wall, for the parent page and the not-found page */
+.leaf { box-sizing: border-box; width: min(36rem, calc(100% - 2 * var(--space-sm))); margin: var(--space-lg) auto; padding: var(--space-lg); background: var(--grain), var(--color-paper); border-radius: var(--radius-card); box-shadow: var(--shadow-stock); }
+.leaf h1 { font: 800 var(--text-xl)/1.2 var(--font-body); }
+.leaf h2 { margin-top: var(--space-lg); }
+.leaf p, .leaf ul { margin-top: var(--space-xs); }
+.leaf ul { padding-left: var(--space-md); list-style: disc; }
+.leaf .help { display: flex; flex-wrap: wrap; gap: var(--space-sm); padding: 0; list-style: none; }
+.leaf a { display: inline-flex; align-items: center; min-height: 48px; padding: 0 var(--space-md); border-radius: var(--radius-input); background: var(--color-card); box-shadow: var(--shadow-stock); color: var(--color-ink); font-weight: 700; text-decoration: none; }
+.leaf .back { margin-top: var(--space-xl); background: var(--color-pear); }
