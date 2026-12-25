@@ -7,14 +7,13 @@ import { Play } from '../client/play.ts';
 import { load } from '../client/saved.ts';
 import { audio, playSound } from '../client/sounds.ts';
 import { Speech } from '../client/speech.ts';
-import { WORDS, isLang } from '../words/index.ts';
+import { LANGS, NAMES, WORDS, isLang } from '../words/index.ts';
 import type { Lang } from '../words/index.ts';
 import { Icon, Star } from './icons.tsx';
 import { Album, Won } from './sheets.tsx';
 import { Ideas, Steps } from './steps.tsx';
 import { naniTheme } from './theme/nani.js';
 
-const LANGS = Object.keys(WORDS) as Lang[];
 const ACCIDENTS = Object.keys(WORDS.en.oops).length;
 
 export function NaniGame() {
@@ -49,7 +48,7 @@ export function NaniGame() {
             <h1 className="name">nani.py</h1>
             <div className="stars" role="img" aria-label={`${v.best} / 3 ${ui.stars}`}>{[1, 2, 3].map((n) => <Star key={n} on={n <= v.best} />)}</div>
             <SegmentedControl label={ui.language} value={v.lang} size="sm" onChange={(l) => { if (isLang(l)) play.speak(l); }}>
-              {LANGS.map((l) => <SegmentedControlItem key={l} value={l} label={WORDS[l].name} />)}
+              {LANGS.map((l) => <SegmentedControlItem key={l} value={l} label={NAMES[l]} />)}
             </SegmentedControl>
           </header>
           <p className="says" aria-live="polite" data-quiet={!v.line}>{v.line && lines[v.line]}</p>
@@ -65,7 +64,7 @@ export function NaniGame() {
           <div className="paper hello">
             <h1 className="name">nani.py</h1>
             {LANGS.map((l) => <p key={l} lang={l}>{WORDS[l].ui.tagline}</p>)}
-            <div className="pick">{LANGS.map((l) => <Button key={l} label={WORDS[l].name} variant="primary" size="lg" onClick={() => start(l)} />)}</div>
+            <div className="pick">{LANGS.map((l) => <Button key={l} label={NAMES[l]} variant="primary" size="lg" onClick={() => start(l)} />)}</div>
           </div>
         )}
         <Won v={v} play={play} />

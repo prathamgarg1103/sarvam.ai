@@ -28,6 +28,14 @@ export type Words = {
   oops: Record<OopsId, string>;
 };
 
-export const WORDS = { en, hi } satisfies Record<string, Words>;
-export type Lang = keyof typeof WORDS;
-export const isLang = (x: unknown): x is Lang => typeof x === 'string' && Object.hasOwn(WORDS, x);
+/** in the order of the picker */
+export const LANGS = ['en', 'hi'] as const;
+export type Lang = (typeof LANGS)[number];
+export const isLang = (x: unknown): x is Lang => (LANGS as readonly unknown[]).includes(x);
+/** each language's own name, for the picker */
+export const NAMES: Record<Lang, string> = { en: 'English', hi: 'हिन्दी' };
+/** drafted by Sarvam Translate, and not yet checked by a person who speaks it */
+export const isDraft = (_: Lang): boolean => false;
+/** WORDS[lang] can be used once this resolves. English and Hindi always can. */
+export const fetchWords = async (_: Lang): Promise<void> => {};
+export const WORDS: Record<Lang, Words> = { en, hi };
