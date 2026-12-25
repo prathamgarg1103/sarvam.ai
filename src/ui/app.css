@@ -61,6 +61,13 @@ h2 { font: 700 var(--text-md)/1.3 var(--font-body); }
 .idea { min-height: 48px; padding: var(--space-xs) var(--space-md); border: 0; border-radius: var(--radius-stock) var(--radius-stock) var(--radius-stock) 4px; background: var(--color-card); box-shadow: var(--shadow-stock); color: var(--color-ink); font: 600 var(--text-sm)/1.3 var(--font-body); text-align: start; cursor: pointer; transition: transform var(--dur-micro) var(--ease-snap), box-shadow var(--dur-micro) var(--ease-snap); }
 .idea::before { content: '\201C'; } .idea::after { content: '\201D'; }
 
+/* ---------- typing to Nani ---------- */
+.tell { display: flex; align-items: center; gap: var(--space-xs); padding: var(--space-2xs) var(--space-sm) var(--space-xs); }
+.tell input { flex: 1; min-width: 0; height: 48px; padding: 0 var(--space-md); border: 0; border-radius: var(--radius-input); background: var(--color-card); box-shadow: inset 0 0 0 1px var(--color-rule); color: var(--color-ink); font: 500 var(--text-md)/1.2 var(--font-body); }
+.tell input::placeholder { color: var(--color-muted); }
+.danger { flex-direction: column; align-items: stretch; background: var(--color-coral-pale); }
+.danger a { display: inline-flex; align-items: center; min-height: 44px; color: var(--color-blue); font-weight: 700; }
+
 /* ---------- the bar ---------- */
 .bar { grid-area: 3 / 1; z-index: 1; display: flex; justify-content: space-between; gap: var(--space-sm); padding: var(--space-xs) var(--space-sm) max(var(--space-md), env(safe-area-inset-bottom)); background: var(--grain), var(--color-paper); }
 .bar > :last-child { flex: 1; max-width: 16rem; }

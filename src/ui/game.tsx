@@ -12,6 +12,7 @@ import type { Lang } from '../words/index.ts';
 import { Icon, Star } from './icons.tsx';
 import { Album, Won } from './sheets.tsx';
 import { Ideas, Steps } from './steps.tsx';
+import { Tell } from './tell.tsx';
 import { naniTheme } from './theme/nani.js';
 
 const ACCIDENTS = Object.keys(WORDS.en.oops).length;
@@ -55,6 +56,7 @@ export function NaniGame() {
           <div className="paper">
             <Steps v={v} play={play} />
             <Ideas v={v} play={play} />
+            <Tell v={v} play={play} />
           </div>
           <nav className="bar" aria-label="nani.py">
             <Button label={ui.album} onClick={() => play.show('album')} icon={<Icon name="photos" />}><span className="count" key={found}>{found}/{ACCIDENTS}</span></Button>

@@ -7,7 +7,8 @@ Being built for the Sarvam Year-End Hackathon, 25 to 29 December 2026, in the tr
 ## What works today
 
 - **Level 1, by tapping.** English or Hindi, a live 3D kitchen, a card with a line of Python for each step, accidents, tasting, stars and the Oops album. It needs no key.
-- **Still being built:** talking or typing to Nani, her recorded voice (for now she makes a short mumble and her words are on screen), and Levels 2 to 5.
+- **Typing to Nani**, in your own words, when the server has a Sarvam key. This part is new: it has passed its tests with pretend answers and has not been tried with the live service yet.
+- **Still being built:** the button to talk (the server already takes a clip), her recorded voice (for now she makes a short mumble and her words are on screen), and Levels 2 to 5.
 
 ## How to play
 
@@ -36,15 +37,13 @@ npm run types       # type check
 npm run build && npm start
 ```
 
-`tests/understand.test.ts` and the type errors it causes are expected until the server part it tests is written.
-
 ## Where Sarvam is used
 
 | Job | Sarvam product | Code |
 |---|---|---|
-| Hear the child | Saaras v4 | being built (`src/server/sarvam.ts`). The [words to listen for](src/game/chai.ts) are written |
-| Turn words into steps | Sarvam 105B | being built (`src/server/understand.ts`). The [tests it must pass](tests/understand.test.ts) and [what goes back to the phone](src/talk.ts) are written |
-| Sort each sentence and double-check details | Sarvam Prism | being built (`src/server/understand.ts`) |
+| Hear the child | Saaras v4 | [`src/server/sarvam.ts`](src/server/sarvam.ts), reached through [`/api/turn`](app/api/turn/route.ts). The button on the screen is being built |
+| Turn words into steps | Sarvam 105B | [`src/server/understand.ts`](src/server/understand.ts), used by the [typing box](src/ui/tell.tsx) |
+| Sort each sentence and double-check details | Sarvam Prism | [`src/server/understand.ts`](src/server/understand.ts), used by the [typing box](src/ui/tell.tsx) |
 | Nani's voice | Bulbul v4 Flash | recording is being built (`scripts/make-voices.ts`). The [player](src/client/speech.ts) is written |
 | First draft of more languages | Sarvam Translate | being built |
 
@@ -52,7 +51,7 @@ No other company's AI runs in the game or makes its voices or translations. The 
 
 ## Children and privacy
 
-No login and no ads. The stars, the accident photos and the language stay on the phone. When the microphone arrives, the clip will go to Sarvam AI to be turned into words, and the game will not save the voice or the words. The page for parents is at [`/grown-ups`](app/grown-ups/page.tsx).
+No login and no ads. The stars, the accident photos and the language stay on the phone. What is typed goes to Sarvam AI to be turned into steps, and the game does not save it. When the microphone arrives, the clip will go to Sarvam AI to be turned into words, and the game will not save the voice or the words. The page for parents is at [`/grown-ups`](app/grown-ups/page.tsx).
 
 ## What existed before the hackathon
 

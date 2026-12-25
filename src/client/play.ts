@@ -68,6 +68,7 @@ export class Play {
     if (this.#view.line) void this.#director.say(this.#view.line);
   }
 
+  say(line: LineId) { void this.#director.say(line); }
   touch(id: string) { this.#set({ open: this.#view.open === id ? null : id }); }
   show(sheet: View['sheet']) { this.#set({ sheet }); }
 
