@@ -11,11 +11,11 @@ Being built for the Sarvam Year-End Hackathon, 25 to 29 December 2026, in the tr
 - **Level 1, by tapping.** A live 3D kitchen, a card with a line of Python for each step, accidents, tasting, stars and the Oops album. It needs no key.
 - **Talking or typing to Nani**, in your own words, when the server has a Sarvam key. Hold the mic button while you speak, or tap it once to start and once to stop.
 - **Her voice**, in English and Hindi: every line she says is recorded with Sarvam's Bulbul.
-- **Fix my Nani:** five broken recipes for each dish, and a link that dares a friend to fix yours. The link holds only the steps, never what a child said.
+- **Fix my Nani:** five broken recipes for each level, and a link that dares a friend to fix yours. The link holds only the steps, never what a child said.
 - **Your own Nani's recipe.** Photograph the page, or let her tell it, and our Nani does exactly what it says. Where the real recipe says "a little sugar" the code says `spoons=???`, she puts in the whole jar, and the child has to go and ask how much. A page can be in 14 languages, and is shown in the one the child plays in. Tried so far on computer-made pages and a test voice, not yet on a real grandmother's handwriting.
 - **Eleven languages** to read, hear and speak: English, Hindi, Bengali, Marathi, Telugu, Tamil, Gujarati, Kannada, Malayalam, Punjabi and Odia. The last nine are drafts that no native speaker has checked yet.
-- **Two dishes.** Chai teaches order and exact amounts. Dal in the pressure cooker teaches loops: "wait until 3 whistles" is a real `while whistles < 3:`, and the count goes up on the screen as the cooker whistles. She never opens a cooker that is full of steam.
-- **Still being built:** a dish for if and else, and a person to check each drafted language.
+- **Three levels.** Chai teaches order and exact amounts. Dal in the pressure cooker teaches loops: "wait until 3 whistles" is a real `while whistles < 3:`, and the count goes up on the screen as the cooker whistles. She never opens a cooker that is full of steam. Guests teach `if` and `else`: milk for children, chai for grown-ups, one rule for all four. Say "give chai" without saying to whom, and the toddlers get it too.
+- **Still being built:** more dishes, and a person to check each drafted language.
 
 ## Try typing these
 

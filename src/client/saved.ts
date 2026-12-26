@@ -17,11 +17,11 @@ function count(stars: unknown, level: LevelId): number {
   return n === 1 || n === 2 || n === 3 ? n : 0;
 }
 export function load(): Saved {
-  const empty: Saved = { lang: null, album: {}, stars: { chai: 0, cooker: 0 }, mic: false, photo: false, solved: [] };
+  const empty: Saved = { lang: null, album: {}, stars: { chai: 0, cooker: 0, guests: 0 }, mic: false, photo: false, solved: [] };
   try {
     const s = JSON.parse(localStorage.getItem(KEY) ?? '{}') as Record<string, unknown>;
     const album = Object.fromEntries(Object.entries((s.album ?? {}) as object).filter(([, v]) => v === '' || (typeof v === 'string' && v.startsWith('data:image/jpeg')))) as Album;
-    return { lang: isLang(s.lang) ? s.lang : null, album, stars: { chai: count(s.stars, 'chai'), cooker: count(s.stars, 'cooker') }, mic: s.mic === true, photo: s.photo === true, solved: Array.isArray(s.solved) ? s.solved.filter(isPuzzle) : [] };
+    return { lang: isLang(s.lang) ? s.lang : null, album, stars: { chai: count(s.stars, 'chai'), cooker: count(s.stars, 'cooker'), guests: count(s.stars, 'guests') }, mic: s.mic === true, photo: s.photo === true, solved: Array.isArray(s.solved) ? s.solved.filter(isPuzzle) : [] };
   } catch { return empty; }
 }
 /** Saving can fail in a private window. The game goes on without it. */

@@ -17,6 +17,7 @@ function card({ action, item = 'pan', details: d }: Step): Card {
     case 'stir': return { text: 'Stir it' };
     case 'gas': return { text: d.state?.value === 'off' ? 'Turn off the gas' : 'Turn on the gas' };
     case 'strain': return d.into ? { text: `Strain the chai into the ${d.into.value}` } : { text: 'Strain the chai', gap: 'Strain it into what?' };
+    case 'serve': { const to = { child: 'the children', grown: 'the grown-ups', rest: 'everyone else', all: 'everyone' }[String(d.to?.value)]; return to ? { text: `Give ${thing} to ${to}` } : { text: `Give ${thing}`, gap: 'To whom?' }; }
     case 'close': return { text: 'Close the lid' };
     case 'open': return { text: 'Open the lid' };
     case 'wait':
@@ -30,6 +31,7 @@ function card({ action, item = 'pan', details: d }: Step): Card {
 
 const answer: Words['answer'] = ({ item, details: d }) => {
   if (d.on) return `On the ${d.on.value}`;
+  if (d.to) return { child: 'To the children', grown: 'To the grown-ups', rest: 'To everyone else', all: 'To everyone' }[String(d.to.value)]!;
   if (d.whistles) return many(d.whistles, 'whistle');
   if (d.cups) return many(d.cups, 'cup');
   if (d.spoons) return many(d.spoons, 'spoon');
@@ -178,6 +180,21 @@ export const en: Words = {
     hint_burnt_dal: 'Too many whistles, no water, or the gas still on? Look at each one.',
     hint_lid_on: 'First the gas goes off, then the steam goes, and only then the lid.',
     hint_no_dal: 'The cooker is missing the most important thing. What are we making?',
+    goal_guests: 'Guests are here! Milk for the children, chai for the grown-ups. Tell me one rule for all four.',
+    guests_served: 'Done. Only the ones you said.',
+    they_have: 'They already have that. Look!',
+    else_what: 'Everyone else? Other than whom? First tell me who gets what.',
+    oops_to_everyone: "To whom? You didn't say. So everybody gets one!",
+    oops_child_chai: 'Chai for the little ones? As you say. Look at those faces!',
+    oops_baby_milk: 'Milk in a baby glass, for Dadaji? As you say!',
+    taste_child_chai: 'The children got chai! If the guest is a child, what should I give?',
+    taste_baby_milk: 'Dadaji is drinking milk from a baby glass! Who was the milk for?',
+    taste_empty_hands: 'Some guests are sitting empty-handed. You told me nothing about them.',
+    taste_guests_good: 'Wah! One rule, and every guest is happy. If this, otherwise that. Now you think like a coder, beta!',
+    hint_guests_start: 'Start with the children. What do they drink?',
+    hint_child_chai: 'Look at who gets the chai. Are there children among them?',
+    hint_baby_milk: 'Look at who gets the milk. Is it only the children?',
+    hint_empty_hands: 'The others are waiting. What should everyone else get?',
     hint_start: 'Start with the pan. Where should I put it?',
     hint_empty: 'What goes in the pan first? Something you can pour.',
     hint_no_pan: 'Before you pour, what should I pour it into?',
@@ -197,11 +214,13 @@ export const en: Words = {
   dishes: {
     chai: { name: 'Chai', works: 'The chai works', broke: "I broke Nani's chai. Can you fix it?", friendBroke: "A friend broke Nani's chai. Can you fix it?" },
     cooker: { name: 'Dal', works: 'The dal works', broke: "I broke Nani's dal. Can you fix it?", friendBroke: "A friend broke Nani's dal. Can you fix it?" },
+    guests: { name: 'Guests', works: 'Every guest is happy', broke: "I mixed up Nani's guests. Can you fix it?", friendBroke: "A friend mixed up Nani's guests. Can you fix it?" },
   },
-  puzzles: { night: 'Whistles all night', raw: 'Crunchy dal', black: 'Black dal', silent: 'Not one whistle', shut: 'The cooker won\'t open', foam: 'Foam all over the kitchen', stove: 'Milk on the stove', asleep: 'Nani fell asleep', packet: 'The whole packet', crunchy: 'Crunchy chai, no cup' },
+  puzzles: { toddler: 'Chai for a toddler', forgot: 'Two guests got nothing', swapped: 'Milk for Dadaji', whom: 'Chai for whom?', otherwise: 'Everyone else came first', night: 'Whistles all night', raw: 'Crunchy dal', black: 'Black dal', silent: 'Not one whistle', shut: 'The cooker won\'t open', foam: 'Foam all over the kitchen', stove: 'Milk on the stove', asleep: 'Nani fell asleep', packet: 'The whole packet', crunchy: 'Crunchy chai, no cup' },
   oops: {
     no_pan: 'Milk on the stove', cold_milk: 'Waiting for cold milk', too_early: 'Lukewarm chai', endless_wait: 'Asleep standing up', gas_left_on: 'Foam everywhere',
     no_cup: 'Chai on the table', just_milk: 'Chai with no chai', no_amount: 'The whole packet', chewy: 'Crunchy chai', on_head: 'A pan for a hat',
     dal_spill: 'Dal on the stove', no_whistle: 'No whistle', endless_whistles: 'Whistles all night', crunchy_dal: 'Crunchy dal', burnt_dal: 'Black dal',
+    child_chai: 'Chai for a toddler', baby_milk: 'Milk for Dadaji', empty_hands: 'Empty hands',
   },
 };

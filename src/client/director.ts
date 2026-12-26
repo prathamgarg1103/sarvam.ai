@@ -22,7 +22,7 @@ export type Tells = {
   photo(o: OopsId, jpeg: string): void;
 };
 
-const FACES: [RegExp, Face][] = [[/^oops|^taste_(asleep|boiled|burnt|cooker|whistle|no_whistle)/, 'shock'], [/^taste_(good|sweet|strong|dal_good|mushy|no_salt)|^boiled$|^lid_off$/, 'excited'], [/^taste_black|^hello|^goal/, 'happy'], [/^taste|^waited_cold|^nothing/, 'sad'], [/^refuse|^unsafe|^rude/, 'angry'], [/^hint|^ask|^which|^say_again|^didnt/, 'think'], [/^almost|^start_over|^fixed/, 'smug'], [/^danger/, 'wide']];
+const FACES: [RegExp, Face][] = [[/^oops|^taste_(asleep|boiled|burnt|cooker|whistle|no_whistle|child_chai)/, 'shock'], [/^taste_(good|sweet|strong|dal_good|mushy|no_salt|guests_good)|^boiled$|^lid_off$/, 'excited'], [/^taste_black|^hello|^goal/, 'happy'], [/^taste|^waited_cold|^nothing/, 'sad'], [/^refuse|^unsafe|^rude/, 'angry'], [/^hint|^ask|^which|^say_again|^didnt/, 'think'], [/^almost|^start_over|^fixed/, 'smug'], [/^danger/, 'wide']];
 const faceFor = (l: LineId): Face => FACES.find(([r]) => r.test(l))?.[1] ?? 'normal';
 
 /** Each of these resolves to true when she got to the end, and to false when something new came in first. */

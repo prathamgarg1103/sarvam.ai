@@ -21,6 +21,7 @@ function card({ action, item = 'pan', details: d }: Step): Card {
     case 'stir': return { text: 'चम्मच से चलाओ' };
     case 'gas': return { text: d.state?.value === 'off' ? 'गैस बंद करो' : 'गैस चालू करो' };
     case 'strain': return d.into ? { text: `चाय ${INTO[d.into.value]} छानो` } : { text: 'चाय छानो', gap: 'किसमें छानूँ?' };
+    case 'serve': { const to = { child: 'बच्चों को', grown: 'बड़ों को', rest: 'बाक़ी सबको', all: 'सबको' }[String(d.to?.value)]; return to ? { text: `${to} ${thing} दो` } : { text: `${thing} दो`, gap: 'किसको?' }; }
     case 'close': return { text: 'ढक्कन लगाओ' };
     case 'open': return { text: 'ढक्कन खोलो' };
     case 'wait':
@@ -34,6 +35,7 @@ function card({ action, item = 'pan', details: d }: Step): Card {
 
 const answer: Words['answer'] = ({ item, details: d }) => {
   if (d.on) return PLACES[d.on.value]!;
+  if (d.to) return { child: 'बच्चों को', grown: 'बड़ों को', rest: 'बाक़ी सबको', all: 'सबको' }[String(d.to.value)]!;
   if (d.whistles) return `${n(d.whistles)} सीटी`;
   if (d.cups) return `${n(d.cups)} कप`;
   if (d.spoons) return `${n(d.spoons)} चम्मच`;
@@ -182,6 +184,21 @@ export const hi: Words = {
     hint_burnt_dal: 'ज़्यादा सीटी, कम पानी, या गैस अभी भी चालू? एक-एक करके देखो।',
     hint_lid_on: 'पहले गैस बंद, फिर भाप निकले, और उसके बाद ही ढक्कन।',
     hint_no_dal: 'कुकर में सबसे ज़रूरी चीज़ तो डाली ही नहीं। हम बना क्या रहे हैं?',
+    goal_guests: 'मेहमान आ गए! बच्चों के लिए दूध, बड़ों के लिए चाय। चारों के लिए एक ही नियम बताओ।',
+    guests_served: 'दे दिया। बस उन्हीं को, जिन्हें तुमने कहा।',
+    they_have: 'उनके पास तो पहले से है। देखो!',
+    else_what: 'बाक़ी सबको? किसके अलावा? पहले बताओ, किसे क्या देना है।',
+    oops_to_everyone: 'किसको? तुमने बताया ही नहीं। तो लो, सबको दे दिया!',
+    oops_child_chai: 'छोटे बच्चों को चाय? जैसा तुम कहो। उनकी शक्ल देखो!',
+    oops_baby_milk: 'दादाजी को छोटे गिलास में दूध? जैसा तुम कहो!',
+    taste_child_chai: 'बच्चों को चाय मिल गई! मेहमान बच्चा हो, तो क्या दूँ?',
+    taste_baby_milk: 'दादाजी बच्चों वाले गिलास से दूध पी रहे हैं! दूध किसके लिए था?',
+    taste_empty_hands: 'कुछ मेहमान ख़ाली हाथ बैठे हैं। उनके बारे में तुमने कुछ कहा ही नहीं।',
+    taste_guests_good: 'वाह! एक नियम, और हर मेहमान ख़ुश। अगर ऐसा, नहीं तो वैसा। यही तो कोडिंग है, बेटा!',
+    hint_guests_start: 'बच्चों से शुरू करो। वे क्या पीते हैं?',
+    hint_child_chai: 'देखो, चाय किसे मिल रही है। उनमें बच्चे भी हैं क्या?',
+    hint_baby_milk: 'देखो, दूध किसे मिल रहा है। सिर्फ़ बच्चों को?',
+    hint_empty_hands: 'बाक़ी मेहमान इंतज़ार कर रहे हैं। उन्हें क्या दूँ?',
     hint_start: 'पतीले से शुरू करो। उसे कहाँ रखूँ?',
     hint_empty: 'पतीले में सबसे पहले क्या डालते हैं? कुछ पीने वाली चीज़।',
     hint_no_pan: 'डालने से पहले बताओ, डालूँ किसमें?',
@@ -201,11 +218,13 @@ export const hi: Words = {
   dishes: {
     chai: { name: 'चाय', works: 'चाय बन गई', broke: 'मैंने नानी की चाय बिगाड़ दी। तुम ठीक कर सकते हो?', friendBroke: 'दोस्त ने नानी की चाय बिगाड़ दी। ठीक करोगे?' },
     cooker: { name: 'दाल', works: 'दाल बन गई', broke: 'मैंने नानी की दाल बिगाड़ दी। तुम ठीक कर सकते हो?', friendBroke: 'दोस्त ने नानी की दाल बिगाड़ दी। ठीक करोगे?' },
+    guests: { name: 'मेहमान', works: 'सारे मेहमान ख़ुश', broke: 'मैंने नानी के मेहमानों में गड़बड़ कर दी। तुम ठीक कर सकते हो?', friendBroke: 'दोस्त ने नानी के मेहमानों में गड़बड़ कर दी। ठीक करोगे?' },
   },
-  puzzles: { night: 'रात भर सीटी', raw: 'कुरकुरी दाल', black: 'काली दाल', silent: 'एक भी सीटी नहीं', shut: 'कुकर खुलता ही नहीं', foam: 'पूरी रसोई में झाग', stove: 'चूल्हे पर दूध', asleep: 'नानी सो गई', packet: 'पूरा पैकेट', crunchy: 'कुरकुरी चाय, कप ग़ायब' },
+  puzzles: { toddler: 'छोटे बच्चे को चाय', forgot: 'दो मेहमानों को कुछ नहीं मिला', swapped: 'दादाजी को दूध', whom: 'चाय किसको?', otherwise: 'बाक़ी सब पहले आ गए', night: 'रात भर सीटी', raw: 'कुरकुरी दाल', black: 'काली दाल', silent: 'एक भी सीटी नहीं', shut: 'कुकर खुलता ही नहीं', foam: 'पूरी रसोई में झाग', stove: 'चूल्हे पर दूध', asleep: 'नानी सो गई', packet: 'पूरा पैकेट', crunchy: 'कुरकुरी चाय, कप ग़ायब' },
   oops: {
     no_pan: 'चूल्हे पर दूध', cold_milk: 'ठंडे दूध का इंतज़ार', too_early: 'गुनगुनी चाय', endless_wait: 'खड़े-खड़े सो गई', gas_left_on: 'झाग ही झाग',
     no_cup: 'मेज़ पर चाय', just_milk: 'बिना चाय की चाय', no_amount: 'पूरा पैकेट', chewy: 'कुरकुरी चाय', on_head: 'सिर पर पतीला',
     dal_spill: 'चूल्हे पर दाल', no_whistle: 'सीटी नहीं आई', endless_whistles: 'रात भर सीटी', crunchy_dal: 'कुरकुरी दाल', burnt_dal: 'काली दाल',
+    child_chai: 'छोटे बच्चे को चाय', baby_milk: 'दादाजी को दूध', empty_hands: 'ख़ाली हाथ',
   },
 };

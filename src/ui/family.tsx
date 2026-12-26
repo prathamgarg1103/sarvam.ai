@@ -19,13 +19,17 @@ import { Icon } from './icons.tsx';
 
 type Found = { text: string; steps?: NewStep[]; skipped?: number };
 
+// guests only need drinks handed out, so there is no recipe to read
+const DISHES: LevelId[] = (Object.keys(LEVELS) as LevelId[]).filter((l) => l !== 'guests');
+const dishOf = (l: LevelId): LevelId => (DISHES.includes(l) ? l : 'chai');
+
 export function Family({ v, play }: { v: View; play: Play }) {
-  const { ui, dishes } = WORDS[v.lang], [level, setLevel] = useState<LevelId>(v.game.level), [written, setWritten] = useState<string>(v.lang);
+  const { ui, dishes } = WORDS[v.lang], [level, setLevel] = useState<LevelId>(dishOf(v.game.level)), [written, setWritten] = useState<string>(v.lang);
   const [able, setAble] = useState(false), [state, setState] = useState<'ready' | 'telling' | 'reading'>('ready'), [found, setFound] = useState<Found | null>(null), [note, setNote] = useState<string | null>(null), [asking, setAsking] = useState<'mic' | 'photo' | null>(null);
   const [ears] = useState(() => (typeof window === 'undefined' ? null : new Ears())), pick = useRef<HTMLInputElement>(null), finish = useRef(() => {});
   const open = v.sheet === 'family';
   useEffect(() => { void canListen().then(setAble); }, []);
-  useEffect(() => { if (open) { setWritten(v.lang); setLevel(v.game.level); setFound(null); setNote(null); setAsking(null); } else ears?.cancel(); }, [open, ears, v.lang, v.game.level]);
+  useEffect(() => { if (open) { setWritten(v.lang); setLevel(dishOf(v.game.level)); setFound(null); setNote(null); setAsking(null); } else ears?.cancel(); }, [open, ears, v.lang, v.game.level]);
 
   async function take(lines: AsyncGenerator<RecipeLine>) {
     setState('reading'); setFound(null); setNote(null);
@@ -54,7 +58,7 @@ export function Family({ v, play }: { v: View; play: Play }) {
       <DialogHeader title={ui.family} subtitle={ui.familyWhy} onOpenChange={close} />
       <div className="family">
         <SegmentedControl label={ui.kitchens} value={level} onChange={(l) => { if (isLevel(l) && !busy) { setLevel(l); setFound(null); } }}>
-          {(Object.keys(LEVELS) as LevelId[]).map((l) => <SegmentedControlItem key={l} value={l} label={dishes[l].name} />)}
+          {DISHES.map((l) => <SegmentedControlItem key={l} value={l} label={dishes[l].name} />)}
         </SegmentedControl>
         {asking === 'mic' ? <><p>{ui.micWhy}</p><Button label={ui.micOk} variant="primary" onClick={() => { save({ mic: true }); setAsking(null); void tell(); }} /></>
           : asking === 'photo' ? <><p>{ui.familyNote}</p><Button label={ui.familyOk} variant="primary" onClick={() => { save({ photo: true }); setAsking(null); pick.current?.click(); }} /></>

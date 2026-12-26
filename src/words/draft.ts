@@ -20,7 +20,7 @@ export function fromDraft(name: string, code: string, draft: Draft): Words {
   const t = (s: string) => look(draft, s), all = <K extends string>(o: Record<K, string>) => Object.fromEntries(Object.entries<string>(o).map(([k, v]) => [k, t(v)])) as Record<K, string>;
   return {
     name, code, lines: all(en.lines), ui: all(en.ui), oops: all(en.oops), puzzles: all(en.puzzles),
-    dishes: { chai: all(en.dishes.chai), cooker: all(en.dishes.cooker) },
+    dishes: { chai: all(en.dishes.chai), cooker: all(en.dishes.cooker), guests: all(en.dishes.guests) },
     card: (s) => { const { text, gap } = en.card(s); return { text: t(text), ...(gap && { gap: t(gap) }) }; },
     answer: (s) => t(en.answer(s)),
   };

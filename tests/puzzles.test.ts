@@ -24,6 +24,7 @@ describe('the puzzles', () => {
   test('each one can be put right', () => {
     const say = (s: Step) => { const { id: _, ...rest } = s; return rest; };
     const count = (value: number) => ({ action: 'wait' as const, details: { whistles: { value, words: '' } } });
+    const give = (item: 'milk' | 'chai', value: string) => ({ action: 'serve' as const, item, details: { to: { value, words: '' } } });
     const fixes: Record<string, Edit[]> = {
       foam: [{ kind: 'add', steps: [say(gasOff())] }, { kind: 'move', id: 's8', to: 5 }],
       stove: [{ kind: 'move', id: 's2', to: 0 }],
@@ -32,6 +33,7 @@ describe('the puzzles', () => {
       night: [{ kind: 'change', id: 's7', step: count(3) }], raw: [{ kind: 'change', id: 's7', step: count(3) }], black: [{ kind: 'change', id: 's7', step: count(3) }],
       silent: [{ kind: 'move', id: 's8', to: 4 }],
       shut: [{ kind: 'add', steps: [{ action: 'wait', details: { until: { value: 'nosteam', words: '' } } }] }, { kind: 'move', id: 's10', to: 8 }],
+      toddler: [{ kind: 'change', id: 's1', step: give('milk', 'child') }, { kind: 'add', steps: [give('chai', 'rest')] }], forgot: [{ kind: 'add', steps: [give('chai', 'grown')] }], swapped: [{ kind: 'change', id: 's1', step: give('milk', 'child') }], whom: [{ kind: 'change', id: 's2', step: give('chai', 'rest') }], otherwise: [{ kind: 'move', id: 's2', to: 0 }],
       crunchy: [{ kind: 'move', id: 's8', to: 6 }, { kind: 'change', id: 's7', step: say(strain()) }],
     };
     for (const p of PUZZLES) assert.equal(isRight(fixes[p.id]!.reduce((s, e) => applyEdit(s, e, LEVELS[p.level]), numbered(p.steps)), p.level), true, p.id);
@@ -101,7 +103,7 @@ describe('the second dish', () => {
     void play.serve(); await next(3); assert.equal(play.look().game.tasted!.oops, 'crunchy_dal');
     play.edit({ kind: 'change', id: 's7', step: { action: 'wait', details: { whistles: { value: 3, words: '' } } } }); await next(14);
     void play.serve(); await next(3);
-    assert.deepEqual(play.look().best, { chai: 0, cooker: 3 }); assert.deepEqual(kept.findLast((k) => k.stars)!.stars, { chai: 0, cooker: 3 });
+    assert.deepEqual(play.look().best, { chai: 0, cooker: 3, guests: 0 }); assert.deepEqual(kept.findLast((k) => k.stars)!.stars, { chai: 0, cooker: 3, guests: 0 });
     play.cook('chai'); await next(2); assert.equal(play.look().game.level, 'chai'); assert.equal(play.look().game.steps.length, 0);
   });
 });

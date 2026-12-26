@@ -58,7 +58,7 @@ describe('playing', () => {
     const { play, next, kept } = await started();
     play.edit(add(pan(), milk(), tea(), gasOn(), untilBoiling(), gasOff(), cup(), strain())); await next(8); kept.length = 0;
     void play.serve(); assert.equal(play.look().sheet, null); await next(2);
-    assert.equal(play.look().game.stars, 2); assert.equal(play.look().best.chai, 2); assert.equal(play.look().sheet, 'won'); assert.deepEqual(kept, [{ stars: { chai: 2, cooker: 0 } }]);
+    assert.equal(play.look().game.stars, 2); assert.equal(play.look().best.chai, 2); assert.equal(play.look().sheet, 'won'); assert.deepEqual(kept, [{ stars: { chai: 2, cooker: 0, guests: 0 } }]);
   });
   test('failed chai: she points at a card, and no page opens', async () => {
     const { play, next } = await started();
@@ -73,7 +73,7 @@ describe('playing', () => {
     assert.equal(play.look().sheet, null);
   });
   test('the best score never goes down', async () => {
-    const { play, next } = await started(); play.remember({ lang: 'en', album: {}, stars: { chai: 3, cooker: 0 }, mic: false, photo: false, solved: [] });
+    const { play, next } = await started(); play.remember({ lang: 'en', album: {}, stars: { chai: 3, cooker: 0, guests: 0 }, mic: false, photo: false, solved: [] });
     play.edit(add(pan(), milk(), tea(), gasOn(), untilBoiling(), gasOff(), cup(), strain())); await next(8);
     void play.serve(); await next(2); assert.equal(play.look().best.chai, 3);
   });

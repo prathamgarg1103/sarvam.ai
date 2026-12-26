@@ -27,7 +27,7 @@ Play Dish 2, dal in a pressure cooker. Point at the line `while whistles < 3: wa
 
 ## Fix a broken recipe (8 min)
 
-There are ten broken recipes to fix. Give each pair one. They read the Python lines, find what is wrong and fix it. This is debugging: finding the mistake and correcting it.
+There are 15 broken recipes to fix. Give each pair one. They read the Python lines, find what is wrong and fix it. This is debugging: finding the mistake and correcting it.
 
 ## Three questions to ask at the end
 
@@ -35,10 +35,14 @@ There are ten broken recipes to fix. Give each pair one. They read the Python li
 2. What does the `while` loop do in the dal recipe?
 3. What did the broken recipe teach you about giving clear instructions?
 
+## If there is time: the guests
+
+Play the third level. Two children and two grown-ups are waiting: milk for children, chai for grown-ups. Ask the class for one rule that is right for all four. On the screen it becomes `if guest.is_child:` and `else:`.
+
 ## Homework
 
 Ask your own grandmother for her recipe. Write down what she says. Then find what she leaves out: an amount, a time, or the order of the steps.
 
 ---
 
-Written with Sarvam Cowork from a list of facts about the game. No teacher has tried it yet.
+Written with Sarvam Cowork from a list of facts about the game; the part about the guests was added later by hand. No teacher has tried it yet.

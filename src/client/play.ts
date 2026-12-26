@@ -48,7 +48,7 @@ const WORDS_ONLY: Kitchens = {
 };
 
 export class Play {
-  #view: View = { lang: 'en', started: false, game: newGame(), line: null, at: null, open: null, sheet: null, album: {}, best: { chai: 0, cooker: 0 }, count: null, puzzle: null, solved: [] };
+  #view: View = { lang: 'en', started: false, game: newGame(), line: null, at: null, open: null, sheet: null, album: {}, best: { chai: 0, cooker: 0, guests: 0 }, count: null, puzzle: null, solved: [] };
   #watching = new Set<() => void>();
   #kitchen = WORDS_ONLY;
   #ready: Promise<void>; #arrive!: () => void;

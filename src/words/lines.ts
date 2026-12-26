@@ -19,6 +19,9 @@ export const LINES = [
   'oops_no_cooker', 'oops_on_lid', 'oops_no_whistle', 'oops_whistle_night', 'oops_burnt', 'oops_dry',
   'taste_dal_spill', 'taste_no_dal', 'taste_burnt', 'taste_cooker_left_on', 'taste_raw_dal', 'taste_lid_on', 'taste_no_whistle', 'taste_whistle_night', 'taste_mushy', 'taste_no_salt', 'taste_dal_good',
   'hint_cooker_start', 'hint_dal_spill', 'hint_no_whistle', 'hint_endless_whistles', 'hint_crunchy_dal', 'hint_burnt_dal', 'hint_lid_on', 'hint_no_dal',
+  // the guests
+  'goal_guests', 'guests_served', 'they_have', 'else_what', 'oops_to_everyone', 'oops_child_chai', 'oops_baby_milk',
+  'taste_child_chai', 'taste_baby_milk', 'taste_empty_hands', 'taste_guests_good', 'hint_guests_start', 'hint_child_chai', 'hint_baby_milk', 'hint_empty_hands',
   // hints
   'hint_start', 'hint_empty', 'hint_no_pan', 'hint_cold_milk', 'hint_too_early', 'hint_endless_wait',
   'hint_gas_left_on', 'hint_boiled_over', 'hint_no_cup', 'hint_into_cup', 'hint_just_milk', 'hint_no_amount', 'hint_chewy', 'hint_on_head', 'hint_done',

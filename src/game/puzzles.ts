@@ -1,4 +1,4 @@
-// Broken recipes, five for each dish. The child watches, finds the step that is wrong, and fixes it.
+// Broken recipes, five for each level. The child watches, finds the step that is wrong, and fixes it.
 import { LEVELS } from '../levels/index.ts';
 import type { LevelId } from '../levels/index.ts';
 import { hasGaps } from './program.ts';
@@ -41,10 +41,24 @@ const DALS = {
   shut: [COOKER, DAL, WATER, SALT, LID, ON, whistles(3), OFF, OPEN],
 } satisfies Record<string, Short[]>;
 
-export type PuzzleId = keyof typeof CHAI | keyof typeof DALS;
+const give = (drink: string, to: string | null): Short => ['serve', drink, { to }];
+const VISITS = {
+  /** no rule at all */
+  toddler: [give('chai', 'all')],
+  /** an if with nothing for the others */
+  forgot: [give('milk', 'child')],
+  /** the rule is the wrong way round */
+  swapped: [give('milk', 'grown'), give('chai', 'rest')],
+  /** a rule that never says for whom */
+  whom: [give('milk', 'child'), give('chai', null)],
+  /** otherwise, before there is anything to be other than */
+  otherwise: [give('chai', 'rest'), give('milk', 'child')],
+} satisfies Record<string, Short[]>;
+
+export type PuzzleId = keyof typeof CHAI | keyof typeof DALS | keyof typeof VISITS;
 export type Puzzle = { id: PuzzleId; level: LevelId; steps: NewStep[] };
 const list = (level: LevelId, all: Record<string, Short[]>): Puzzle[] => Object.entries(all).map(([id, steps]) => ({ id: id as PuzzleId, level, steps: steps.map((s) => fromShort(level, s)!) }));
-export const PUZZLES: Puzzle[] = [...list('chai', CHAI), ...list('cooker', DALS)];
+export const PUZZLES: Puzzle[] = [...list('chai', CHAI), ...list('cooker', DALS), ...list('guests', VISITS)];
 export const isPuzzle = (x: unknown): x is PuzzleId => PUZZLES.some((p) => p.id === x);
 
 /** good food, nothing left out, and no accident on the way */

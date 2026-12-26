@@ -3,7 +3,7 @@ import type { LineId } from '../words/lines.ts';
 /** Something the child said exactly, with the words they used for it. */
 export type Detail = { value: number | string; words: string };
 
-export type Action = 'put' | 'pour' | 'add' | 'stir' | 'gas' | 'wait' | 'strain' | 'close' | 'open';
+export type Action = 'put' | 'pour' | 'add' | 'stir' | 'gas' | 'wait' | 'strain' | 'close' | 'open' | 'serve';
 export type Item = 'pan' | 'cup' | 'strainer' | 'milk' | 'water' | 'chai' | 'tea' | 'sugar' | 'ginger' | 'cardamom' | 'cooker' | 'lid' | 'dal' | 'salt' | 'haldi';
 
 export type Step = {
@@ -22,13 +22,18 @@ export type OopsId =
   // still chai, but funny
   | 'no_amount' | 'chewy' | 'on_head'
   // no dal
-  | 'dal_spill' | 'no_whistle' | 'endless_whistles' | 'crunchy_dal' | 'burnt_dal';
+  | 'dal_spill' | 'no_whistle' | 'endless_whistles' | 'crunchy_dal' | 'burnt_dal'
+  // unhappy guests
+  | 'child_chai' | 'baby_milk' | 'empty_hands';
 
 export type Contents = { milk: number; water: number; tea: number; sugar: number; ginger: number; cardamom: number };
 export type Place = 'shelf' | 'stove' | 'table' | 'cup' | 'head';
 
 /** the pressure cooker */
 export type Pot = { at: Place; lid: boolean; /** still under pressure */ steam: boolean; whistles: number; burnt: boolean; dal: number; water: number; salt: number; haldi: number };
+
+export type Drink = 'milk' | 'chai';
+export type Guest = { name: 'grandpa' | 'girl' | 'boy' | 'aunt'; child: boolean; has: Drink[] };
 
 export type Kitchen = {
   pan: Place;
@@ -48,12 +53,16 @@ export type Kitchen = {
   onTable: boolean;
   /** only when there is dal to make */
   pot?: Pot;
+  /** only when somebody is visiting */
+  guests?: Guest[];
+  /** whom the last "if" was about, so that "otherwise" has a meaning */
+  rule?: 'child' | 'grown' | null;
 };
 
 export type Act =
   | 'put' | 'put_on_head' | 'pour' | 'spill' | 'add' | 'stir' | 'stir_air' | 'gas_on' | 'gas_off'
   | 'boil' | 'boil_over' | 'wait' | 'wait_cold' | 'sleep' | 'fill_cup' | 'fill_table' | 'puzzled' | 'refuse'
-  | 'lid_on' | 'lid_off' | 'whistle' | 'whistle_night' | 'smoke';
+  | 'lid_on' | 'lid_off' | 'whistle' | 'whistle_night' | 'smoke' | 'serve_guests';
 
 export type GameEvent = {
   stepId: string;

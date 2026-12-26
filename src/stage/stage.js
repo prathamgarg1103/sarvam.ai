@@ -3,6 +3,7 @@
 import { THREE, D, G, EMITTERS, setSize, clamp, lerp, smooth, recolor, fade } from './engine/core.js';
 import { Nani } from './engine/nani.js';
 import { buildCooker, burns, COOKER_ACTS, COOKER_REACT, restCooker } from './cooker.js';
+import { buildGuests, GUEST_ACTS, GUEST_REACT, restGuests } from './guests.js';
 import { arm, between, hold, seg, set, spot, tilted, V } from './moves.js';
 import { brew, buildKitchen, daylight, SPOTS, TOP } from './kitchen.js';
 
@@ -21,7 +22,7 @@ export class Stage {
     this.gl = new THREE.WebGLRenderer({ canvas, antialias: false, alpha: false, powerPreference: 'low-power' });
     this.gl.setPixelRatio(1); this.gl.outputColorSpace = THREE.LinearSRGBColorSpace; this.gl.toneMapping = THREE.NoToneMapping;
     this.scene = new THREE.Scene(); this.lens = new THREE.PerspectiveCamera(30, 1, .1, 30);
-    this.K = buildKitchen(this.scene); buildCooker(this.scene, this.K); this.nani = new Nani(); this.nani.dress({}); this.scene.add(this.nani.root);
+    this.K = buildKitchen(this.scene); buildCooker(this.scene, this.K); buildGuests(this.scene, this.K); this.nani = new Nani(); this.nani.dress({}); this.scene.add(this.nani.root);
     this.t = 1; this.clock = 610; this.dark = 0; this.mode = 'idle'; this.face = null; this.stance = { from: 'ready', to: 'ready', since: 0 };
     this.k = null; this.job = null; this.cam = { ...CAMS.wide, t: [...CAMS.wide.t] }; this.running = false;
     this.finish = finishPass(); this.resize();
@@ -31,7 +32,7 @@ export class Stage {
   /** Show this kitchen at once. Whatever she was doing stops. */
   show(kitchen) { this.stopJob(); this.k = kitchen; }
   /** Act out one event. Resolves when she is done. */
-  play(event, options = {}) { this.stopJob(); this.k = event.before; return this.begin(((event.before.pot && COOKER_ACTS[event.act]) || ACTS[event.act])(this, event), event.after, options); }
+  play(event, options = {}) { this.stopJob(); this.k = event.before; return this.begin(((event.before.pot && COOKER_ACTS[event.act]) || GUEST_ACTS[event.act] || ACTS[event.act])(this, event), event.after, options); }
   /** Taste it: the ending the rules decided on. */
   serve(tasting, kitchen, options = {}) { this.stopJob(); this.k = kitchen; const act = tasteAct(this, tasting, kitchen); return this.begin(act, act.end ?? kitchen, options); }
   /** 'idle' | 'listen' | 'think' | 'talk', and the face to pull while she talks */
@@ -95,7 +96,7 @@ export class Stage {
     this.puddle(K.spill, wetSpill || over ? 1 : 0, wetSpill ? K[wetSpill].colour : brew(k.inPan, k.boiled)); this.heap(dry ? 1 : 0, dry);
     this.puddle(K.mess, k.onTable ? 1 : 0, brew(wet(k.inPan) ? k.inPan : { milk: 1, water: 0, tea: 1 }, k.boiled));
     this.foaming(k.foam ? 1 : 0); K.stream.visible = K.stream2.visible = false;
-    restCooker(this, k);
+    restCooker(this, k); restGuests(this, k);
   }
   fill(name, c, boiled) {
     const o = this.K[name], w = wet(c), on = w > 0.001, level = clamp(w / (name === 'pan' ? 4 : 1.2));
@@ -241,7 +242,7 @@ function tasteAct(S, { line }, k) {
   if (line === 'taste_cooker_left_on') return burns(S, k);
   if (line === 'taste_gas_left_on') { const act = boil(S, { act: 'boil_over', before: k }); return { ...act, end: { ...k, foam: true } }; }
   if (line === 'taste_no_cup' && !k.onTable && wet(k.inPan)) { const after = { ...k, onTable: true }; return { ...serveOut(S, { act: 'fill_table', before: k, after }), end: after }; }
-  const R = REACT[line] ?? COOKER_REACT[line] ?? REACT.taste_empty, o = S.K.cup, sips = k.inCup && wet(k.inCup) > 0 && k.cup === 'table', home = SPOTS.cup.table, r0 = sips ? 1.9 : .5;
+  const R = REACT[line] ?? COOKER_REACT[line] ?? GUEST_REACT[line] ?? REACT.taste_empty, o = S.K.cup, sips = k.inCup && wet(k.inCup) > 0 && k.cup === 'table', home = SPOTS.cup.table, r0 = sips ? 1.9 : .5;
   const react = (t) => ({ pose: R.pose, face: R.face, party: R.party, shake: R.shake, chew: R.chews ? (Math.sin(t * 16) > 0 ? .3 : 0) : 0, eyes: R.chews ? 'half' : undefined });
   return { dur: r0 + 1.8, talk: r0, cam: sips ? 'face' : 'wide', sounds: [...(sips ? [[.25, 'pick'], [1.05, 'sip']] : []), [r0, R.sound]], draw(t) {
     if (!sips) return t < r0 ? { pose: 'look_down', face: 'think' } : react(t);

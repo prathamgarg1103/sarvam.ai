@@ -119,5 +119,20 @@
  "hint_burnt_dal": "54985f521f3b",
  "hint_lid_on": "d3a808da2a64",
  "hint_no_dal": "cfa1f01a7806",
- "family_recipe": "8a8b61683811"
+ "family_recipe": "8a8b61683811",
+ "they_have": "6d0a77af698a",
+ "guests_served": "65db328252f4",
+ "else_what": "aa8d5f63d8e8",
+ "goal_guests": "d87531dfd320",
+ "oops_to_everyone": "9e9312742342",
+ "oops_child_chai": "a263c120e94e",
+ "oops_baby_milk": "afa648de5958",
+ "taste_child_chai": "2d71e45f2302",
+ "taste_baby_milk": "74b29b99a446",
+ "taste_empty_hands": "46b1892806cc",
+ "hint_guests_start": "418fa7dce293",
+ "hint_child_chai": "745bbdb42059",
+ "taste_guests_good": "cdf0cb3b41c6",
+ "hint_baby_milk": "adb2df63f5d2",
+ "hint_empty_hands": "a16b0cf8043b"
 }
