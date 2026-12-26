@@ -44,6 +44,11 @@ function said(quote: string, heard: string): boolean {
   return want !== '' && all.some((_, from) => { let run = ''; for (const w of all.slice(from)) { run += w; if (run === want) return true; if (run.length >= want.length) return false; } return false; });
 }
 
+/** Words for an amount that is no number. 105B has turned "thodi si" into a half, so this is not left to it. */
+const VAGUE = new Set([...words('थोड़ा थोड़ी थोड़े ज़रा जरा कुछ चुटकी चुटकीभर बहुत ज़्यादा अंदाज़ अंदाज़े'), ...'thoda thodi thode thora thori zara jara kuch kuchh chutki bahut zyada andaaz andaz little bit some few pinch lots much many bunch'.split(' ')]);
+const NUMBER = new Set([...words('आधा आधी आधे एक दो तीन चार पाँच पांच डेढ़ ढाई'), ...'half quarter one two three four five aadha adha aadhi ek do teen char paanch dedh dhai'.split(' ')]);
+const isVague = (quote: string) => { const all = words(quote); return all.some((w) => VAGUE.has(w)) && !all.some((w) => NUMBER.has(w) || /\p{N}/u.test(w)); };
+
 const names = (means: string) => means.split(',').map((n) => n.trim());
 
 function rules({ vocabulary: { actions, sayings } }: Level): string {
@@ -113,7 +118,8 @@ function sense(x: unknown): Answer | null {
 /** only the details whose words were heard, and the vague words if there were any */
 function stated(raw: Raw, spec: ActionSpec, heard: string): Pick<NewStep, 'details' | 'vague'> {
   const details: NewStep['details'] = {}, specs = Object.entries(spec.details ?? {});
-  const vague = typeof raw.vague === 'string' && specs.some(([, d]) => d.type === 'number') && said(raw.vague, heard) ? raw.vague : undefined;
+  const vague = typeof raw.vague === 'string' && specs.some(([, d]) => d.type === 'number') && said(raw.vague, heard) ? raw.vague
+    : specs.flatMap(([name, d]) => { const g = raw[name]; return d.type === 'number' && isObject(g) && typeof g.words === 'string' && isVague(g.words) && said(g.words, heard) ? [g.words] : []; })[0];
   const item = names(spec.items?.[String(raw.item)] ?? '').filter((n) => words(n).length <= 3);
   for (const [name, d] of specs) {
     const given = raw[name], { value, words: quote } = isObject(given) ? given : { value: given, words: undefined };

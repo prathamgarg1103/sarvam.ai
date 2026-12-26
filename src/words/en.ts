@@ -49,7 +49,7 @@ export const en: Words = {
     moveUp: 'Do it earlier', moveDown: 'Do it later', takeOut: 'Take it out', sayAgain: 'Say it again', lookHere: 'Look here', notReached: 'She never got to this one',
     starWorks: 'The chai works', starExact: 'No question marks left', starFixed: 'Caused an accident, then fixed it', stars: 'stars',
     yourProgram: 'You wrote this program', yourProgramWhy: 'Every line is something you told Nani, written in Python.', keepPlaying: 'Keep playing',
-    talk: 'Hold and talk', listening: 'I am listening', letGo: 'Let go when you have said it', thinking: 'Thinking', cancel: 'Cancel',
+    talk: 'Hold and talk', listening: 'I am listening', letGo: 'Let go when you have said it', tapAgain: 'Tap again when you have said it', talkOrType: 'Hold and talk, or type', thinking: 'Thinking', cancel: 'Cancel',
     type: 'Type instead', typeHere: 'Type what Nani should do', send: 'Tell Nani', noMic: 'The mic is blocked here. Type instead, or open this page in Chrome or Safari.',
     yes: 'Yes', no: 'No', youSaid: 'You said', tryAgain: 'Try again',
     micTitle: 'Is a grown-up here?', micWhy: 'The mic sends what your child says to Sarvam AI, which turns it into words. This game never saves the voice or the words.', micOk: 'I am the grown-up. Turn on the mic', micNo: 'Play without the mic',

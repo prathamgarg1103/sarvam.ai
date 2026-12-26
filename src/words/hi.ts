@@ -53,7 +53,7 @@ export const hi: Words = {
     moveUp: 'पहले करो', moveDown: 'बाद में करो', takeOut: 'हटा दो', sayAgain: 'फिर से बोलो', lookHere: 'यहाँ देखो', notReached: 'नानी यहाँ तक पहुँची ही नहीं',
     starWorks: 'चाय बन गई', starExact: 'एक भी सवाल का निशान नहीं', starFixed: 'गड़बड़ करवाई, फिर ठीक की', stars: 'सितारे',
     yourProgram: 'यह प्रोग्राम तुमने लिखा है', yourProgramWhy: 'हर लाइन वही है जो तुमने नानी से कहा, बस Python में लिखी हुई।', keepPlaying: 'खेलते रहो',
-    talk: 'दबाकर बोलो', listening: 'सुन रही हूँ', letGo: 'बोल लो, तब छोड़ना', thinking: 'सोच रही हूँ', cancel: 'रहने दो',
+    talk: 'दबाकर बोलो', listening: 'सुन रही हूँ', letGo: 'बोल लो, तब छोड़ना', tapAgain: 'बोल लो, फिर दोबारा दबाना', talkOrType: 'दबाकर बोलो, या लिखो', thinking: 'सोच रही हूँ', cancel: 'रहने दो',
     type: 'लिखकर बताओ', typeHere: 'लिखो, नानी क्या करे', send: 'नानी को बताओ', noMic: 'यहाँ माइक बंद है। लिखकर बताओ, या यह पेज Chrome या Safari में खोलो।',
     yes: 'हाँ', no: 'नहीं', youSaid: 'तुमने कहा', tryAgain: 'फिर कोशिश करो',
     micTitle: 'क्या कोई बड़ा साथ है?', micWhy: 'माइक बच्चे की आवाज़ Sarvam AI को भेजता है, जो उसे शब्दों में बदलता है। यह खेल न आवाज़ रखता है, न शब्द।', micOk: 'बड़े यहाँ दबाएँ: माइक चालू करें', micNo: 'बिना माइक के खेलो',

@@ -10,7 +10,7 @@ export type Ui = Record<
   | 'tagline' | 'grownUps' | 'recipe' | 'empty' | 'ideas' | 'serve' | 'album' | 'albumEmpty' | 'notFound' | 'undo' | 'startOver' | 'close' | 'language' | 'nextOne'
   | 'moveUp' | 'moveDown' | 'takeOut' | 'sayAgain' | 'lookHere' | 'notReached'
   | 'starWorks' | 'starExact' | 'starFixed' | 'stars' | 'yourProgram' | 'yourProgramWhy' | 'keepPlaying'
-  | 'talk' | 'listening' | 'letGo' | 'thinking' | 'cancel' | 'type' | 'typeHere' | 'send' | 'noMic' | 'yes' | 'no' | 'youSaid' | 'tryAgain'
+  | 'talk' | 'listening' | 'letGo' | 'tapAgain' | 'talkOrType' | 'thinking' | 'cancel' | 'type' | 'typeHere' | 'send' | 'noMic' | 'yes' | 'no' | 'youSaid' | 'tryAgain'
   | 'micTitle' | 'micWhy' | 'micOk' | 'micNo' | 'dangerTitle' | 'childline' | 'emergency' | 'backToGame' | 'madeWith',
   string
 >;

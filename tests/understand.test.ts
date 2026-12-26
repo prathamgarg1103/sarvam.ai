@@ -158,3 +158,12 @@ test('a new kind of waiting replaces the old one, and a vague amount replaces a 
 test('danger is shown even when 105B is down', async () => {
   assert.deepEqual(await ask('it burns', { writes: new SarvamTrouble('busy'), kind: { danger: 0.9 } }), { danger: true });
 });
+
+test('a vague amount never becomes a number, even when the AI quotes it as one', async () => {
+  for (const [heard, quote] of [['थोड़ी सी चीनी डाल दो।', 'थोड़ी सी'], ['zara si cheeni daalo', 'zara si'], ['add a little sugar', 'a little'], ['put some sugar', 'some']] as const) {
+    const r = await ask(heard, { writes: { intent: 'add', steps: [{ action: 'add', item: 'sugar', spoons: { value: 0.5, words: quote } }] } });
+    assert.deepEqual(r, { edit: { kind: 'add', steps: [{ action: 'add', item: 'sugar', details: { spoons: null }, vague: quote }] } });
+  }
+  const real = await ask('आधा चम्मच चीनी', { writes: { intent: 'add', steps: [{ action: 'add', item: 'sugar', spoons: { value: 0.5, words: 'आधा चम्मच' } }] } });
+  assert.deepEqual('edit' in real && real.edit.kind === 'add' && real.edit.steps[0]!.details, { spoons: { value: 0.5, words: 'आधा चम्मच' } });
+});

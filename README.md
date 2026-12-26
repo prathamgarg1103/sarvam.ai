@@ -7,9 +7,9 @@ Being built for the Sarvam Year-End Hackathon, 25 to 29 December 2026, in the tr
 ## What works today
 
 - **Level 1, by tapping.** English or Hindi, a live 3D kitchen, a card with a line of Python for each step, accidents, tasting, stars and the Oops album. It needs no key.
-- **Typing to Nani**, in your own words, when the server has a Sarvam key.
+- **Talking or typing to Nani**, in your own words, when the server has a Sarvam key. Hold the mic button while you speak, or tap it once to start and once to stop.
 - **Her voice**, in English and Hindi: every line she says is recorded with Sarvam's Bulbul.
-- **Still being built:** the button to talk (the server already takes a clip), and Levels 2 to 5.
+- **Still being built:** Levels 2 to 5.
 
 ## Try typing these
 
@@ -48,7 +48,7 @@ npm run build && npm start
 
 | Job | Sarvam product | Code |
 |---|---|---|
-| Hear the child | Saaras v4 | [`src/server/sarvam.ts`](src/server/sarvam.ts), reached through [`/api/turn`](app/api/turn/route.ts). The button on the screen is being built |
+| Hear the child | Saaras v4 | [`src/server/sarvam.ts`](src/server/sarvam.ts), used by the [mic button](src/ui/tell.tsx) and its [recorder](src/client/ears.ts) |
 | Turn words into steps | Sarvam 105B | [`src/server/understand.ts`](src/server/understand.ts), used by the [typing box](src/ui/tell.tsx) |
 | Sort each sentence and double-check details | Sarvam Prism | [`src/server/understand.ts`](src/server/understand.ts), used by the [typing box](src/ui/tell.tsx) |
 | Nani's voice | Bulbul v4 Flash | recorded ahead with [`scripts/make-voices.ts`](scripts/make-voices.ts), played by [`src/client/speech.ts`](src/client/speech.ts). Saaras listens back to find bad recordings |
@@ -58,7 +58,7 @@ No other company's AI runs in the game or makes its voices or translations. The 
 
 ## Children and privacy
 
-No login and no ads. The stars, the accident photos and the language stay on the phone. What is typed goes to Sarvam AI to be turned into steps, and the game does not save it. When the microphone arrives, the clip will go to Sarvam AI to be turned into words, and the game will not save the voice or the words. The page for parents is at [`/grown-ups`](app/grown-ups/page.tsx).
+No login and no ads. The stars, the accident photos and the language stay on the phone. What is said or typed goes to Sarvam AI to be turned into steps, and the game saves neither the voice nor the words. A grown-up turns the microphone on. The page for parents is at [`/grown-ups`](app/grown-ups/page.tsx).
 
 ## What existed before the hackathon
 

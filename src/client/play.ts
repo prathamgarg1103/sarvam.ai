@@ -71,6 +71,8 @@ export class Play {
     if (this.#view.line) void this.#director.say(this.#view.line);
   }
 
+  /** She stops talking and turns to the child: listening, then thinking. */
+  attend(mood: 'listen' | 'think' | 'idle') { this.#director.hush(); this.#kitchen.mood(mood); }
   say(line: LineId) { void this.#director.say(line); }
   touch(id: string) { this.#set({ open: this.#view.open === id ? null : id }); }
   show(sheet: View['sheet']) { this.#set({ sheet }); }
