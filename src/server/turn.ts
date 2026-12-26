@@ -5,7 +5,7 @@ import { isLevel, LEVELS } from '../levels/index.ts';
 import type { Level } from '../levels/level.ts';
 import { MOST } from '../talk.ts';
 import type { TurnLine } from '../talk.ts';
-import { isLang } from '../words/index.ts';
+import { codeOf, isLang } from '../words/index.ts';
 import type { Lang } from '../words/index.ts';
 import type { Limits } from './limits.ts';
 import { SarvamTrouble } from './sarvam.ts';
@@ -66,8 +66,7 @@ async function* answer({ level, lang, steps, text, clip }: Turn, sarvam: Sarvam)
   let heard = text;
   try {
     const terms: Partial<Record<string, string[]>> = level.vocabulary.listenFor;
-    // Sarvam calls every language of the game xx-IN
-    if (clip) heard = (await sarvam.hear(clip, `${lang}-IN`, terms[lang] ?? terms.en ?? [])).trim();
+    if (clip) heard = (await sarvam.hear(clip, codeOf(lang), terms[lang] ?? [...(terms.en ?? []), ...(terms.hi ?? [])])).trim();
     if (!heard) { yield { say: 'didnt_hear' }; return; }
     yield { heard };
     yield await understand(sarvam, { level, heard, lang, steps });

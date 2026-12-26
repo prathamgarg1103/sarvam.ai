@@ -1,7 +1,7 @@
 // One sentence in, one Reply out. 105B only listens: a detail counts when its quoted words were really heard.
 // Nothing here knows about a dish. The prompt, the shape and the checks come from the level.
 import type { Step } from '../game/types.ts';
-import type { ActionSpec, Level, NewStep } from '../levels/level.ts';
+import type { ActionSpec, DetailSpec, Level, NewStep } from '../levels/level.ts';
 import type { Reply } from '../talk.ts';
 import type { Lang } from '../words/index.ts';
 import type { Answers, Ask, Sarvam } from './sarvam.ts';
@@ -47,10 +47,16 @@ function said(quote: string, heard: string): boolean {
 /** Words for an amount that is no number. 105B has turned "thodi si" into a half, so this is not left to it. */
 const VAGUE = new Set([...words('थोड़ा थोड़ी थोड़े ज़रा जरा कुछ चुटकी चुटकीभर बहुत ज़्यादा अंदाज़ अंदाज़े'), ...'thoda thodi thode thora thori zara jara kuch kuchh chutki bahut zyada andaaz andaz little bit some few pinch lots much many bunch'.split(' ')]);
 const NUMBER = new Set([...words('आधा आधी आधे एक दो तीन चार पाँच पांच डेढ़ ढाई'), ...'half quarter one two three four five aadha adha aadhi ek do teen char paanch dedh dhai'.split(' ')]);
+/** 105B likes to fill in a one that nobody said, so a one has to be there as a word or a digit, in any of the languages. */
+const ONE = [...words('एक ਇੱਕ ਇਕ এক একটা একটি ఒక ఒకటి ஒரு ஒன்று ஒண்ணு એક ಒಂದು ഒരു ഒന്ന് ଏକ ଗୋଟେ ଗୋଟିଏ'), 'one', 'ek', 'oru', 'oka', 'ondu', 'single'];
+const saysOne = (quote: string) => words(quote).some((w) => w === '1' || w === 'a' || w === 'an' || /^[১੧૧୧௧౧೧൧१]$/.test(w) || ONE.some((o) => w.startsWith(o)));
 const isVague = (quote: string) => { const all = words(quote); return all.some((w) => VAGUE.has(w)) && !all.some((w) => NUMBER.has(w) || /\p{N}/u.test(w)); };
 
 /** "whistles" alone says what is counted, not how many */
-const onlyUnit = (quote: string, means: string) => { const unit = new Set(words(means)); return words(quote).every((w) => unit.has(w)); };
+const onlyUnit = (quote: string, means: string) => { const unit = new Set([...words(means), 'the']); return words(quote).every((w) => unit.has(w)); };
+
+/** "until the whistles come" is about whistles that nobody counted, not about steam */
+const countsSomething = (quote: string, specs: [string, DetailSpec][]) => { const units = specs.flatMap(([, d]) => (d.type === 'number' ? names(d.means).slice(1).flatMap(words) : [])).filter((u) => u.length > 1); return words(quote).some((w) => units.some((u) => w.startsWith(u))); };
 
 const names = (means: string) => means.split(',').map((n) => n.trim());
 
@@ -73,7 +79,7 @@ function rules({ vocabulary: { actions, sayings } }: Level): string {
   }
   return `You turn what a child of 8 to 13 says into steps for a cooking game. You only write down what was said. The game is about leaving things out, so never fill a gap, however obvious it seems.
 
-Children mix Hindi and English. Speech recognition may write Hindi in Devanagari or in Latin letters, and may mishear a little.
+Children speak English or any Indian language, and mix them. Speech recognition may write a language in its own letters or in Latin letters, and may mishear a little.
 
 Intents:
 ${Object.entries(INTENTS).map(([k, v]) => `- ${k}: ${v}`).join('\n')}
@@ -130,7 +136,7 @@ function stated(raw: Raw, spec: ActionSpec, heard: string): Pick<NewStep, 'detai
     if (!fits) continue;
     if (name === PLAIN) details[name] = { value: value as string, words: '' };
     // "the pan" names the thing: it does not say where or how much
-    else if (typeof quote === 'string' && said(quote, heard) && !item.some((n) => said(quote, n)) && !(d.type === 'number' && onlyUnit(quote, d.means))) details[name] = { value: value as string | number, words: quote };
+    else if (typeof quote === 'string' && said(quote, heard) && !item.some((n) => said(quote, n)) && !(d.type === 'number' && (onlyUnit(quote, d.means) || (value === 1 && !saysOne(quote)))) && !(d.type === 'choice' && countsSomething(quote, specs))) details[name] = { value: value as string | number, words: quote };
   }
   return { details, ...(vague && { vague }) };
 }

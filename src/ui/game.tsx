@@ -2,14 +2,13 @@
 import { useEffect, useRef, useState, useSyncExternalStore } from 'react';
 import { Theme } from '@astryxdesign/core/theme';
 import { Button } from '@astryxdesign/core/Button';
-import { SegmentedControl, SegmentedControlItem } from '@astryxdesign/core/SegmentedControl';
 import { Play } from '../client/play.ts';
 import { load } from '../client/saved.ts';
 import { fromLink } from '../game/share.ts';
 import { PUZZLES } from '../game/puzzles.ts';
 import { audio, playSound } from '../client/sounds.ts';
 import { Speech } from '../client/speech.ts';
-import { LANGS, NAMES, WORDS, isLang } from '../words/index.ts';
+import { fetchWords, isDraft, isLang, LANGS, NAMES, WORDS } from '../words/index.ts';
 import type { Lang } from '../words/index.ts';
 import { Icon, Star } from './icons.tsx';
 import { Album, Won } from './sheets.tsx';
@@ -44,7 +43,9 @@ export function NaniGame() {
   }, [play, speech]);
   useEffect(() => { document.documentElement.lang = v.lang; }, [v.lang]);
 
-  const start = (lang: Lang) => { audio(); void play.start(lang); };
+  const [fetching, setFetching] = useState<Lang | null>(null);
+  const withWords = async (lang: Lang, then: (l: Lang) => void) => { setFetching(lang); await fetchWords(lang).catch(() => {}); setFetching(null); then(lang); };
+  const start = (lang: Lang) => { audio(); void withWords(lang, (l) => void play.start(l)); };
   const found = Object.keys(v.album).length;
   return (
     <Theme theme={naniTheme}>
@@ -54,9 +55,9 @@ export function NaniGame() {
           <header className="top">
             <h1 className="name">nani.py</h1>
             <div className="stars" role="img" aria-label={`${v.best[v.game.level]} / 3 ${ui.stars}`}>{[1, 2, 3].map((n) => <Star key={n} on={n <= v.best[v.game.level]} />)}</div>
-            <SegmentedControl label={ui.language} value={v.lang} size="sm" onChange={(l) => { if (isLang(l)) play.speak(l); }}>
-              {LANGS.map((l) => <SegmentedControlItem key={l} value={l} label={NAMES[l]} />)}
-            </SegmentedControl>
+            <select className="language" aria-label={ui.language} value={v.lang} onChange={(e) => { const l = e.target.value; if (isLang(l)) void withWords(l, (to) => play.speak(to)); }}>
+              {LANGS.map((l) => <option key={l} value={l} lang={l}>{NAMES[l]}</option>)}
+            </select>
           </header>
           {v.count !== null && <p className="tally"><code>whistles = <b key={v.count}>{v.count}</b></code></p>}
           <p className="says" aria-live="polite" data-quiet={!v.line}>{v.line && lines[v.line]}</p>
@@ -73,8 +74,8 @@ export function NaniGame() {
         </> : (
           <div className="paper hello">
             <h1 className="name">nani.py</h1>
-            {LANGS.map((l) => <p key={l} lang={l}>{v.puzzle === 'friend' ? WORDS[l].dishes[v.game.level].friendBroke : WORDS[l].ui.tagline}</p>)}
-            <div className="pick">{LANGS.map((l) => <Button key={l} label={NAMES[l]} variant="primary" size="lg" onClick={() => start(l)} />)}</div>
+            {(['en', 'hi'] as const).map((l) => <p key={l} lang={l}>{v.puzzle === 'friend' ? WORDS[l].dishes[v.game.level].friendBroke : WORDS[l].ui.tagline}</p>)}
+            <div className="pick">{LANGS.map((l) => <Button key={l} label={NAMES[l]} variant={isDraft(l) ? 'secondary' : 'primary'} isLoading={fetching === l} onClick={() => start(l)} />)}</div>
           </div>
         )}
         <Won v={v} play={play} />

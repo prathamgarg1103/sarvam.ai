@@ -10,7 +10,7 @@ import { MOST } from '../src/talk.ts';
 const WEBM = new Uint8Array([0x1a, 0x45, 0xdf, 0xa3, 1, 2, 3, 4, 5, 6, 7, 8]);
 const clip = (bytes = WEBM, type = 'audio/webm;codecs=opus') => new Blob([bytes], { type });
 const PAN = { id: 's1', action: 'put', item: 'pan', details: { on: { value: 'stove', words: 'on the stove' } } };
-const pretend = (over: Partial<Sarvam> = {}): Sarvam => ({ hear: async () => 'stir it', write: async () => ({ intent: 'add', steps: [{ action: 'stir' }] }), decide: async () => ({}), ...over });
+const pretend = (over: Partial<Sarvam> = {}): Sarvam => ({ hear: async () => 'stir it', write: async () => ({ intent: 'add', steps: [{ action: 'stir' }] }), decide: async () => ({}), speak: async () => new Uint8Array(2000), ...over });
 const HOME = { 'sec-fetch-site': 'same-origin' };
 function post(fields: Record<string, string | Blob>, headers: Record<string, string> = HOME) {
   const form = new FormData();

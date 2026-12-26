@@ -5,7 +5,7 @@ import { createHash } from 'node:crypto';
 import { existsSync, mkdirSync, readFileSync, writeFileSync } from 'node:fs';
 import { WORDS } from '../src/words/index.ts';
 import type { Lang } from '../src/words/index.ts';
-import { spoken } from './spoken.ts';
+import { spoken } from '../src/words/spoken.ts';
 
 type Voice = { speaker: string; pace: number };
 const VOICES = JSON.parse(readFileSync('scripts/voices.json', 'utf8')) as Record<string, Voice>;

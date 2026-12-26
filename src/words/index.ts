@@ -2,6 +2,8 @@ import type { PuzzleId } from '../game/puzzles.ts';
 import type { LevelId } from '../levels/index.ts';
 import type { OopsId, Step } from '../game/types.ts';
 import type { LineId } from './lines.ts';
+import { fromDraft } from './draft.ts';
+import type { Draft } from './draft.ts';
 import { en } from './en.ts';
 import { hi } from './hi.ts';
 
@@ -34,14 +36,29 @@ export type Words = {
   puzzles: Record<PuzzleId, string>;
 };
 
+/** Drafted by Sarvam Translate and Sarvam 105B, and not yet checked by a person who speaks them. */
+export const DRAFTED = {
+  bn: { name: 'বাংলা', code: 'bn-IN' }, mr: { name: 'मराठी', code: 'mr-IN' }, te: { name: 'తెలుగు', code: 'te-IN' }, ta: { name: 'தமிழ்', code: 'ta-IN' }, gu: { name: 'ગુજરાતી', code: 'gu-IN' },
+  kn: { name: 'ಕನ್ನಡ', code: 'kn-IN' }, ml: { name: 'മലയാളം', code: 'ml-IN' }, pa: { name: 'ਪੰਜਾਬੀ', code: 'pa-IN' }, od: { name: 'ଓଡ଼ିଆ', code: 'od-IN' },
+} as const;
+type Drafted = keyof typeof DRAFTED;
 /** in the order of the picker */
-export const LANGS = ['en', 'hi'] as const;
+export const LANGS = ['en', 'hi', ...(Object.keys(DRAFTED) as Drafted[])] as const;
 export type Lang = (typeof LANGS)[number];
 export const isLang = (x: unknown): x is Lang => (LANGS as readonly unknown[]).includes(x);
+export const isDraft = (l: Lang): l is Drafted => l !== 'en' && l !== 'hi';
 /** each language's own name, for the picker */
-export const NAMES: Record<Lang, string> = { en: 'English', hi: 'हिन्दी' };
-/** drafted by Sarvam Translate, and not yet checked by a person who speaks it */
-export const isDraft = (_: Lang): boolean => false;
-/** WORDS[lang] can be used once this resolves. English and Hindi always can. */
-export const fetchWords = async (_: Lang): Promise<void> => {};
-export const WORDS: Record<Lang, Words> = { en, hi };
+export const NAMES = Object.fromEntries(LANGS.map((l) => [l, isDraft(l) ? DRAFTED[l].name : { en, hi }[l].name])) as Record<Lang, string>;
+/** what Sarvam calls it */
+export const codeOf = (l: Lang): string => (isDraft(l) ? DRAFTED[l].code : { en, hi }[l].code);
+
+/** A drafted language answers in English until fetchWords has brought its texts. */
+export const WORDS = Object.fromEntries(LANGS.map((l) => [l, l === 'hi' ? hi : en])) as Record<Lang, Words>;
+const FILES: Record<Drafted, () => Promise<{ default: Draft }>> = {
+  bn: () => import('./drafts/bn.json', { with: { type: 'json' } }), mr: () => import('./drafts/mr.json', { with: { type: 'json' } }), te: () => import('./drafts/te.json', { with: { type: 'json' } }),
+  ta: () => import('./drafts/ta.json', { with: { type: 'json' } }), gu: () => import('./drafts/gu.json', { with: { type: 'json' } }), kn: () => import('./drafts/kn.json', { with: { type: 'json' } }),
+  ml: () => import('./drafts/ml.json', { with: { type: 'json' } }), pa: () => import('./drafts/pa.json', { with: { type: 'json' } }), od: () => import('./drafts/od.json', { with: { type: 'json' } }),
+};
+export async function fetchWords(l: Lang): Promise<void> {
+  if (isDraft(l) && WORDS[l] === en) WORDS[l] = fromDraft(DRAFTED[l].name, DRAFTED[l].code, (await FILES[l]()).default);
+}

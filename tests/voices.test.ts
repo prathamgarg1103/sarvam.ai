@@ -2,7 +2,7 @@
 import assert from 'node:assert/strict';
 import { existsSync } from 'node:fs';
 import { test } from 'node:test';
-import { spoken } from '../scripts/spoken.ts';
+import { spoken } from '../src/words/spoken.ts';
 import RECORDED from '../src/client/recorded.json' with { type: 'json' };
 import { LINES } from '../src/words/lines.ts';
 

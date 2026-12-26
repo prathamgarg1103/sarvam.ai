@@ -13,9 +13,11 @@ export interface Sarvam {
   write(system: string, user: string, name: string, schema: object): Promise<unknown>;
   /** Prism: yes or no, and pick one, with probabilities */
   decide(state: unknown, questions: Record<string, Ask>): Promise<Answers>;
+  /** Bulbul: one line out loud, as mp3 */
+  speak(text: string, code: string, voice: { speaker: string; pace: number }): Promise<Uint8Array<ArrayBuffer>>;
 }
 
-const MS = { hear: 12_000, write: 10_000, decide: 4_000, pause: 400 };
+const MS = { hear: 12_000, write: 10_000, decide: 4_000, speak: 15_000, pause: 400 };
 
 export function connect(key: string | undefined, send: typeof fetch = fetch): Sarvam {
   const secret = key?.trim();
@@ -59,6 +61,12 @@ export function connect(key: string | undefined, send: typeof fetch = fetch): Sa
     async decide(state, questions) {
       const r = (await post('/v2/systemone', MS.decide, { model: 'sarvam-prism', state, questions })) as { answers?: Answers } | undefined;
       return r?.answers ?? {};
+    },
+    async speak(text, code, { speaker, pace }) {
+      const r = (await post('/text-to-speech', MS.speak, { text, language_code: code, model: 'bulbul:v4-flash', speaker, pace, temperature: 0.5, output_audio_codec: 'mp3', speech_sample_rate: 24000 })) as { audios?: string[] } | undefined;
+      const sound = Uint8Array.from(Buffer.from((r?.audios ?? []).join(''), 'base64'));
+      if (sound.length < 1000) throw new SarvamTrouble('busy', 'empty sound');
+      return sound;
     },
   };
 }

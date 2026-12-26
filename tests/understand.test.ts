@@ -20,6 +20,7 @@ function pretend({ writes, kind = { step: 1 }, sure = 1 }: Script): Sarvam & { a
     asked,
     async hear() { throw new Error('not used here'); },
     async write(_, user) { asked.push(user); const next = queue.length > 1 ? queue.shift() : queue[0]; if (next instanceof Error) throw next; return next; },
+    async speak() { throw new Error('not used here'); },
     async decide(_, questions) {
       return Object.fromEntries(Object.entries(questions).map(([id, q]) => [id, q.type === 'choice' ? { choice: Object.entries(kind).sort((a, b) => b[1]! - a[1]!)[0]![0], probabilities: kind } : { noul: sure }])) as Answers;
     },
@@ -172,4 +173,17 @@ test('the name of what is counted is not a number', async () => {
   const hear = (heard: string, words: string, value: number) => understand(pretend({ writes: { intent: 'add', steps: [{ action: 'wait', whistles: { value, words } }] } }), { level: LEVELS.cooker, heard, lang: 'hi', steps: [] });
   for (const value of [0, 1]) assert.deepEqual(await hear('सीटी आने दो', 'सीटी', value), { edit: { kind: 'add', steps: [{ action: 'wait', details: { whistles: null } }] } });
   assert.deepEqual(await hear('तीन सीटी आने दो', 'तीन सीटी', 3), { edit: { kind: 'add', steps: [{ action: 'wait', details: { whistles: { value: 3, words: 'तीन सीटी' } } }] } });
+});
+
+test('a one that nobody said stays out, in every language, and one that was said stays in', async () => {
+  const hear = (heard: string, words: string) => ask(heard, { writes: { intent: 'add', steps: [{ action: 'add', item: 'sugar', spoons: { value: 1, words } }] } });
+  const spoons = (r: Reply) => ('edit' in r && r.edit.kind === 'add' ? r.edit.steps[0]!.details.spoons?.value ?? null : 'no step');
+  for (const [heard, quote] of [['ਖੰਡ ਪਾ ਦਿਓ', 'ਪਾ ਦਿਓ'], ['cheeni daal do', 'daal do'], ['சர்க்கரை போடு', 'போடு']] as const) assert.equal(spoons(await hear(heard, quote)), null, heard);
+  for (const [heard, quote] of [['add a spoon of sugar', 'a spoon'], ['ਇੱਕ ਚਮਚ ਖੰਡ', 'ਇੱਕ ਚਮਚ'], ['ஒரு ஸ்பூன் சர்க்கரை', 'ஒரு ஸ்பூன்'], ['ek chammach cheeni', 'ek chammach'], ['একটা চামচ চিনি', 'একটা']] as const) assert.equal(spoons(await hear(heard, quote)), 1, heard);
+});
+
+test('waiting for whistles nobody counted is not waiting for the steam', async () => {
+  const hear = (heard: string, words: string) => understand(pretend({ writes: { intent: 'add', steps: [{ action: 'wait', until: { value: 'nosteam', words } }] } }), { level: LEVELS.cooker, heard, lang: 'hi', steps: [] });
+  for (const heard of ['सीटी आने तक रुको', 'સીટી વાગે ત્યાં સુધી રાહ જો.', 'ఈలలు వచ్చే వరకు ఆగు', 'wait until the whistles']) assert.deepEqual(await hear(heard, heard), { edit: { kind: 'add', steps: [{ action: 'wait', details: { whistles: null } }] } });
+  assert.deepEqual(await hear('भाप निकलने तक रुको', 'भाप निकलने तक'), { edit: { kind: 'add', steps: [{ action: 'wait', details: { until: { value: 'nosteam', words: 'भाप निकलने तक' } } }] } });
 });

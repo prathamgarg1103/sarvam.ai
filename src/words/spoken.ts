@@ -1,5 +1,8 @@
 // What Bulbul is given to say. It can differ from what is written on the screen.
-import type { Lang } from '../src/words/index.ts';
+import type { Lang } from './index.ts';
+
+/** Goes in the address of a recording, so that a changed text gets a new one. */
+export const mark = (text: string): string => [...text].reduce((h, c) => Math.imul(h ^ c.codePointAt(0)!, 16777619) >>> 0, 2166136261).toString(36);
 
 /** Hindi words inside English lines are spelled in Devanagari, or "beta" comes out as the Greek letter. */
 const HOME: [RegExp, string][] = [[/\bbeta\b/gi, 'बेटा'], [/\bNamaste\b/g, 'नमस्ते'], [/\bArre\b/g, 'अरे'], [/\bChhee\b/g, 'छी'], [/\bNana\b/g, 'नाना']];

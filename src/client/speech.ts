@@ -1,13 +1,16 @@
 // Nani's voice. Recorded lines come from Sarvam's Bulbul (scripts/make-voices.ts).
 // A line with no recording yet gets a short mumble made from plain tones, so her mouth still moves with the words on screen.
-import { WORDS } from '../words/index.ts';
+import { isDraft, WORDS } from '../words/index.ts';
 import type { Lang } from '../words/index.ts';
+import { mark } from '../words/spoken.ts';
 import type { LineId } from '../words/lines.ts';
 import RECORDED from './recorded.json' with { type: 'json' };
 import { audio } from './sounds.ts';
 
-const url = (lang: Lang, line: LineId) => `/voice/${lang}/${line}.mp3`;
-const isRecorded = (lang: Lang, line: LineId) => (RECORDED[lang] as string[]).includes(line);
+/** recorded ahead in English and Hindi; made by Bulbul when it is first needed in the others */
+const url = (lang: Lang, line: LineId) => (isDraft(lang) ? `/api/voice/${lang}/${line}?v=${mark(WORDS[lang].lines[line])}` : `/voice/${lang}/${line}.mp3`);
+const RECORDINGS: Partial<Record<Lang, string[]>> = RECORDED;
+const isRecorded = (lang: Lang, line: LineId) => isDraft(lang) || !!RECORDINGS[lang]?.includes(line);
 
 export class Speech {
   lang: Lang = 'en';

@@ -10,7 +10,7 @@
   --color-mint: oklch(82% 0.15 152); --color-mint-deep: oklch(45% 0.12 155);
   --color-wall: oklch(84% 0.045 185); --color-veil: oklch(20% 0.014 255 / 0.5);
 
-  --font-body: var(--font-baloo), ui-rounded, "Noto Sans Devanagari", system-ui, sans-serif;
+  --font-body: var(--font-baloo), var(--font-bn), var(--font-te), var(--font-ta), var(--font-gu), var(--font-kn), var(--font-ml), var(--font-pa), var(--font-od), ui-rounded, "Noto Sans Devanagari", system-ui, sans-serif;
   --font-code: var(--font-geist-mono), ui-monospace, monospace;
   --text-xs: 0.8125rem; --text-sm: 0.9375rem; --text-md: 1.0625rem; --text-lg: 1.25rem; --text-xl: 1.5rem; --text-2xl: 2.5rem;
 

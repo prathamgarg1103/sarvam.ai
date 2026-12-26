@@ -15,7 +15,7 @@ export const chai: Level = {
       put: {
         means: 'put a thing down somewhere',
         items: { pan: 'the pan, pot, patila, bhagona, पतीला, भगोना, बर्तन', cup: 'the cup, glass, pyaala, कप, प्याला, गिलास', strainer: 'the tea strainer, sieve, chhalni, छलनी' },
-        details: { on: { type: 'choice', choices: { stove: 'on the stove, on the gas, chulhe par, गैस पर, चूल्हे पर', table: 'on the table or counter, mez par, मेज़ पर', cup: 'on top of the cup, कप पर' } } },
+        details: { on: { type: 'choice', choices: { stove: 'on the stove, on the gas, chulhe par, गैस पर, चूल्हे पर, गॅसवर', table: 'on the table or counter, mez par, मेज़ पर', cup: 'on top of the cup, कप पर' } } },
       },
       pour: {
         means: 'pour a liquid: milk or water going in, or the finished chai coming out of the pan',

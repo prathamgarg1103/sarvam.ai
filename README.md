@@ -6,12 +6,13 @@ Being built for the Sarvam Year-End Hackathon, 25 to 29 December 2026, in the tr
 
 ## What works today
 
-- **Level 1, by tapping.** English or Hindi, a live 3D kitchen, a card with a line of Python for each step, accidents, tasting, stars and the Oops album. It needs no key.
+- **Level 1, by tapping.** A live 3D kitchen, a card with a line of Python for each step, accidents, tasting, stars and the Oops album. It needs no key.
 - **Talking or typing to Nani**, in your own words, when the server has a Sarvam key. Hold the mic button while you speak, or tap it once to start and once to stop.
 - **Her voice**, in English and Hindi: every line she says is recorded with Sarvam's Bulbul.
 - **Fix my Nani:** five broken recipes for each dish, and a link that dares a friend to fix yours. The link holds only the steps, never what a child said.
+- **Eleven languages** to read, hear and speak: English, Hindi, Bengali, Marathi, Telugu, Tamil, Gujarati, Kannada, Malayalam, Punjabi and Odia. The last nine are drafts that no native speaker has checked yet.
 - **Two dishes.** Chai teaches order and exact amounts. Dal in the pressure cooker teaches loops: "wait until 3 whistles" is a real `while whistles < 3:`, and the count goes up on the screen as the cooker whistles. She never opens a cooker that is full of steam.
-- **Still being built:** a dish for if and else, and more languages.
+- **Still being built:** a dish for if and else, and a person to check each drafted language.
 
 ## Try typing these
 
@@ -54,7 +55,7 @@ npm run build && npm start
 | Turn words into steps | Sarvam 105B | [`src/server/understand.ts`](src/server/understand.ts), used by the [typing box](src/ui/tell.tsx) |
 | Sort each sentence and double-check details | Sarvam Prism | [`src/server/understand.ts`](src/server/understand.ts), used by the [typing box](src/ui/tell.tsx) |
 | Nani's voice | Bulbul v4 Flash | recorded ahead with [`scripts/make-voices.ts`](scripts/make-voices.ts), played by [`src/client/speech.ts`](src/client/speech.ts). Saaras listens back to find bad recordings |
-| First draft of more languages | Sarvam Translate | being built |
+| Nine more languages | Sarvam Translate and Sarvam 105B | [`scripts/make-language.ts`](scripts/make-language.ts) translates every text, and 105B checks each one against the Hindi written by hand. Bulbul speaks them through [`/api/voice`](src/server/voice.ts) |
 
 No other company's AI runs in the game or makes its voices or translations. The AI only listens: [our own rules](src/game/world.ts) decide what happens, and Nani only says [lines written ahead](src/words/en.ts).
 
