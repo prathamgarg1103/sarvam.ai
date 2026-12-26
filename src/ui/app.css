@@ -68,8 +68,10 @@ h2 { font: 700 var(--text-md)/1.3 var(--font-body); }
 .idea { min-height: 48px; padding: var(--space-xs) var(--space-md); border: 0; border-radius: var(--radius-stock) var(--radius-stock) var(--radius-stock) 4px; background: var(--color-card); box-shadow: var(--shadow-stock); color: var(--color-ink); font: 600 var(--text-sm)/1.3 var(--font-body); text-align: start; cursor: pointer; transition: transform var(--dur-micro) var(--ease-snap), box-shadow var(--dur-micro) var(--ease-snap); }
 .idea::before { content: '\201C'; } .idea::after { content: '\201D'; }
 
-.ideas-top { display: flex; align-items: center; justify-content: space-between; min-height: 40px; }
-.dare { padding-inline-end: var(--space-sm); font-size: var(--text-sm); font-weight: 600; }
+.dare .astryx-button { max-width: 100%; }
+.ideas-top { display: flex; gap: var(--space-xs); align-items: center; justify-content: space-between; min-height: 40px; }
+.ideas-top h2 { flex: none; max-width: 45%; }
+.dare { min-width: 0; padding-inline-end: var(--space-sm); font-size: var(--text-sm); font-weight: 600; }
 
 /* ---------- dishes and broken recipes ---------- */
 .broken { margin-top: var(--space-lg); font: 700 var(--text-md)/1.3 var(--font-body); }
