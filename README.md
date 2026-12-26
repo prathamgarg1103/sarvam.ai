@@ -2,6 +2,8 @@
 
 Teach Nani to make chai. She does exactly what you say and nothing more, and every instruction turns into a line of Python. For children of 8 to 13, on a phone.
 
+**[Play it](https://sarvamai-dun.vercel.app/)** · **[Watch the demo](https://sarvamai-dun.vercel.app/demo/nani-demo.mp4)** (90 seconds, in Hindi, on the live game; a test voice speaks the child's part)
+
 Being built for the Sarvam Year-End Hackathon, 25 to 29 December 2026, in the track "Learn a New Skill". The [design](docs/design.md) says what it is meant to become.
 
 ## What works today
