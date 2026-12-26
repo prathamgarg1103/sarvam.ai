@@ -146,7 +146,9 @@ test('a number is not found inside another word, nor in the name of the thing', 
 });
 
 test('a detail without a real quote was not said', async () => {
-  for (const on of [{ value: 'stove' }, { value: 'stove', words: ' . ' }, 'stove', { value: 'roof', words: 'on the stove' }]) assert.deepEqual((await add('put the pan on the stove', { action: 'put', item: 'pan', on })).details, { on: null });
+  for (const on of [{ value: 'stove' }, { value: 'stove', words: ' . ' }, 'stove', { value: 'roof', words: 'on the roof' }]) assert.deepEqual((await add('put the pan on the stove', { action: 'put', item: 'pan', on })).details, { on: null });
+  // the child's own words count for more than the value the AI made of them
+  assert.deepEqual((await add('put the pan on the stove', { action: 'put', item: 'pan', on: { value: 'roof', words: 'on the stove' } })).details, { on: { value: 'stove', words: 'on the stove' } });
 });
 
 test('a new kind of waiting replaces the old one, and a vague amount replaces a number', async () => {
@@ -186,4 +188,10 @@ test('waiting for whistles nobody counted is not waiting for the steam', async (
   const hear = (heard: string, words: string) => understand(pretend({ writes: { intent: 'add', steps: [{ action: 'wait', until: { value: 'nosteam', words } }] } }), { level: LEVELS.cooker, heard, lang: 'hi', steps: [] });
   for (const heard of ['सीटी आने तक रुको', 'સીટી વાગે ત્યાં સુધી રાહ જો.', 'ఈలలు వచ్చే వరకు ఆగు', 'wait until the whistles']) assert.deepEqual(await hear(heard, heard), { edit: { kind: 'add', steps: [{ action: 'wait', details: { whistles: null } }] } });
   assert.deepEqual(await hear('भाप निकलने तक रुको', 'भाप निकलने तक'), { edit: { kind: 'add', steps: [{ action: 'wait', details: { until: { value: 'nosteam', words: 'भाप निकलने तक' } } }] } });
+});
+
+test('when the quote names a place, that is the place, whatever the AI picked', async () => {
+  const put = async (heard: string, words: string, value: string) => { const r = await understand(pretend({ writes: { intent: 'add', steps: [{ action: 'put', item: 'cooker', on: { value, words } }] } }), { level: LEVELS.cooker, heard, lang: 'hi', steps: [] }); return 'edit' in r && r.edit.kind === 'add' && r.edit.steps[0]!.details.on?.value; };
+  assert.equal(await put('कुकर गैस पर रखो।', 'गैस पर', 'table'), 'stove'); assert.equal(await put('cooker chulhe par rakho', 'chulhe par', 'table'), 'stove');
+  assert.equal(await put('कुकर मेज़ पर रखो', 'मेज़ पर', 'stove'), 'table'); assert.equal(await put('put it over there', 'over there', 'table'), 'table');
 });

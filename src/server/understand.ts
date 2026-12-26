@@ -60,6 +60,13 @@ const countsSomething = (quote: string, specs: [string, DetailSpec][]) => { cons
 
 const names = (means: string) => means.split(',').map((n) => n.trim());
 
+/** 105B sometimes quotes "on the gas" and still picks the table. When the quote names one of the choices, the quote is right. */
+function chosen(value: unknown, quote: unknown, d: DetailSpec): unknown {
+  if (d.type !== 'choice' || typeof quote !== 'string') return value;
+  const named = Object.entries(d.choices).filter(([, means]) => names(means).some((n) => said(n, quote))).map(([v]) => v);
+  return named.length === 1 ? named[0] : value;
+}
+
 function rules({ vocabulary: { actions, sayings } }: Level): string {
   const list = Object.entries(actions).map(([id, a]) => [`- ${id}: ${a.means}`,
     ...Object.entries(a.items ?? {}).map(([i, means]) => `    item ${i}: ${means}`),
@@ -131,7 +138,7 @@ function stated(raw: Raw, spec: ActionSpec, heard: string): Pick<NewStep, 'detai
     : specs.flatMap(([name, d]) => { const g = raw[name]; return d.type === 'number' && isObject(g) && typeof g.words === 'string' && isVague(g.words) && said(g.words, heard) ? [g.words] : []; })[0];
   const item = names(spec.items?.[String(raw.item)] ?? '').filter((n) => words(n).length <= 3);
   for (const [name, d] of specs) {
-    const given = raw[name], { value, words: quote } = isObject(given) ? given : { value: given, words: undefined };
+    const given = raw[name], { value: picked, words: quote } = isObject(given) ? given : { value: given, words: undefined }, value = chosen(picked, quote, d);
     const fits = d.type === 'number' ? typeof value === 'number' && !vague : typeof value === 'string' && Object.hasOwn(d.choices, value);
     if (!fits) continue;
     if (name === PLAIN) details[name] = { value: value as string, words: '' };
