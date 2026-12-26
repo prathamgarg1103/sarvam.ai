@@ -28,6 +28,9 @@ export default function GrownUps() {
       <h2>Your own family&rsquo;s recipe</h2>
       <p>Together you can photograph a recipe, or record a grandparent telling it. Sarvam AI reads the photo or the voice. It keeps photos for up to 45 days, and we cannot remove them sooner. This game saves neither. Please photograph only the page, never a person.</p>
 
+      <h2>For teachers</h2>
+      <p>There is a <a href="https://github.com/prathamgarg1103/sarvam.ai/blob/main/docs/lesson.md">40-minute lesson</a> to use with a class, and a <a href="/demo/nani-demo-english.mp4">90-second film in English</a> that shows how the game works.</p>
+
       <h2>A real stove needs a grown-up</h2>
       <p>Nani&rsquo;s kitchen is pretend. Cook at a real stove only when a grown-up is with your child.</p>
 

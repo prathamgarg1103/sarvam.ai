@@ -2,7 +2,7 @@
 
 Teach Nani to make chai. She does exactly what you say and nothing more, and every instruction turns into a line of Python. For children of 8 to 13, on a phone.
 
-**[Play it](https://sarvamai-dun.vercel.app/)** · **[Watch the demo](https://sarvamai-dun.vercel.app/demo/nani-demo.mp4)** (90 seconds, in Hindi, on the live game; a test voice speaks the child's part)
+**[Play it](https://sarvamai-dun.vercel.app/)** · **[Watch the demo](https://sarvamai-dun.vercel.app/demo/nani-demo.mp4)** (90 seconds, in Hindi, on the live game; a test voice speaks the child's part) · **[The same demo in English](https://sarvamai-dun.vercel.app/demo/nani-demo-english.mp4)**, dubbed by Sarvam's Content Studio · **[A 40-minute lesson for teachers](docs/lesson.md)**
 
 Being built for the Sarvam Year-End Hackathon, 25 to 29 December 2026, in the track "Learn a New Skill". The [design](docs/design.md) says what it is meant to become.
 
@@ -62,6 +62,8 @@ npm run build && npm start
 | Show a page in the child's language | Sarvam Translate | [`src/server/recipe.ts`](src/server/recipe.ts), while the game runs |
 | Nani's voice | Bulbul v4 Flash | recorded ahead with [`scripts/make-voices.ts`](scripts/make-voices.ts), played by [`src/client/speech.ts`](src/client/speech.ts). Saaras listens back to find bad recordings |
 | Nine more languages | Sarvam Translate and Sarvam 105B | [`scripts/make-language.ts`](scripts/make-language.ts) translates every text, and 105B checks each one against the Hindi written by hand. Bulbul speaks them through [`/api/voice`](src/server/voice.ts) |
+| Dub the demo film from Hindi into English | Content Studio, through its Dubbing API (`/dubbing/jobs`) | the [English demo](https://sarvamai-dun.vercel.app/demo/nani-demo-english.mp4), made from the [Hindi one](https://sarvamai-dun.vercel.app/demo/nani-demo.mp4) |
+| Write the lesson sheet for teachers | Cowork | [`docs/lesson.md`](docs/lesson.md), from a list of facts about the game |
 
 No other company's AI runs in the game or makes its voices or translations. The AI only listens: [our own rules](src/game/world.ts) decide what happens, and Nani only says [lines written ahead](src/words/en.ts).
 
