@@ -27,6 +27,7 @@ const SOUNDS: Record<Sound, Note[]> = {
   crunch: [0, .14, .28].map((t): Note => ['noise', t, .08, 1900, 850, .3, 1]),
   zing: [['sawtooth', 0, .5, 400, 1800, .05], ['triangle', 0, .6, 1200, 2400, .07]],
   brr: Array.from({ length: 9 }, (_, i): Note => ['triangle', i * .07, .05, i % 2 ? 470 : 520, i % 2 ? 460 : 510, .09]),
+  whistle: [['sine', 0, .5, 1750, 2150, .1], ['triangle', .02, .46, 1790, 2110, .06], ['noise', 0, .55, 3800, 6200, .2, 2]],
   sip: [['noise', 0, .4, 1200, 2700, .1, 3]],
 };
 

@@ -2,7 +2,7 @@ import { fraction } from '../game/program.ts';
 import type { Detail, Step } from '../game/types.ts';
 import type { Card, Words } from './index.ts';
 
-const NAMES: Record<string, string> = { pan: 'पतीला', cup: 'कप', strainer: 'छलनी', milk: 'दूध', water: 'पानी', chai: 'चाय', tea: 'चाय पत्ती', sugar: 'चीनी', ginger: 'अदरक', cardamom: 'इलायची' };
+const NAMES: Record<string, string> = { pan: 'पतीला', cup: 'कप', strainer: 'छलनी', milk: 'दूध', water: 'पानी', chai: 'चाय', tea: 'चाय पत्ती', sugar: 'चीनी', ginger: 'अदरक', cardamom: 'इलायची', cooker: 'कुकर', lid: 'ढक्कन', dal: 'दाल', salt: 'नमक', haldi: 'हल्दी' };
 const PLACES: Record<string, string> = { stove: 'गैस पर', table: 'मेज़ पर', cup: 'कप पर' };
 const INTO: Record<string, string> = { cup: 'कप में', pan: 'पतीले में' };
 const n = (d: Detail) => fraction(Number(d.value));
@@ -15,13 +15,17 @@ function card({ action, item = 'pan', details: d }: Step): Card {
       if (item === 'chai') return d.into ? { text: `चाय ${INTO[d.into.value]} डालो` } : { text: 'चाय डालो', gap: 'किसमें डालूँ?' };
       return amount ? { text: `${into}${n(amount)} कप ${thing} डालो` } : { text: `${into}${thing} डालो`, gap: 'कितने कप?' };
     case 'add': {
-      const unit = item === 'tea' || item === 'sugar' ? 'चम्मच ' : item === 'ginger' ? 'टुकड़ा ' : '';
-      return amount ? { text: `${into}${n(amount)} ${unit}${thing} डालो` } : { text: `${into}${thing} डालो`, gap: unit === 'चम्मच ' ? 'कितने चम्मच?' : 'कितनी?' };
+      const unit = 'cups' in d ? 'कप ' : 'spoons' in d ? 'चम्मच ' : item === 'ginger' ? 'टुकड़ा ' : '';
+      return amount ? { text: `${into}${n(amount)} ${unit}${thing} डालो` } : { text: `${into}${thing} डालो`, gap: unit === 'चम्मच ' ? 'कितने चम्मच?' : unit === 'कप ' ? 'कितने कप?' : 'कितनी?' };
     }
     case 'stir': return { text: 'चम्मच से चलाओ' };
     case 'gas': return { text: d.state?.value === 'off' ? 'गैस बंद करो' : 'गैस चालू करो' };
     case 'strain': return d.into ? { text: `चाय ${INTO[d.into.value]} छानो` } : { text: 'चाय छानो', gap: 'किसमें छानूँ?' };
+    case 'close': return { text: 'ढक्कन लगाओ' };
+    case 'open': return { text: 'ढक्कन खोलो' };
     case 'wait':
+      if ('whistles' in d) return d.whistles ? { text: `${n(d.whistles)} सीटी आने तक रुको` } : { text: 'सीटी आने तक रुको', gap: 'कितनी सीटी?' };
+      if (d.until?.value === 'nosteam') return { text: 'भाप निकलने तक रुको' };
       if (d.minutes) return { text: `${n(d.minutes)} मिनट रुको` };
       if (d.seconds) return { text: `${n(d.seconds)} सेकंड रुको` };
       return d.until ? { text: 'उबलने तक रुको' } : { text: 'रुको', gap: 'कब तक?' };
@@ -30,13 +34,14 @@ function card({ action, item = 'pan', details: d }: Step): Card {
 
 const answer: Words['answer'] = ({ item, details: d }) => {
   if (d.on) return PLACES[d.on.value]!;
+  if (d.whistles) return `${n(d.whistles)} सीटी`;
   if (d.cups) return `${n(d.cups)} कप`;
   if (d.spoons) return `${n(d.spoons)} चम्मच`;
   if (d.pieces) return item === 'ginger' ? `${n(d.pieces)} टुकड़ा` : n(d.pieces);
   if (d.minutes) return `${n(d.minutes)} मिनट`;
   if (d.seconds) return `${n(d.seconds)} सेकंड`;
   if (d.into) return INTO[d.into.value]!;
-  return d.until ? 'उबलने तक' : d.state?.value === 'off' ? 'बंद' : 'चालू';
+  return d.until ? (d.until.value === 'nosteam' ? 'भाप निकलने तक' : 'उबलने तक') : d.state?.value === 'off' ? 'बंद' : 'चालू';
 };
 
 export const hi: Words = {
@@ -51,12 +56,12 @@ export const hi: Words = {
     album: 'गड़बड़ एल्बम', albumEmpty: 'तुम जो भी मज़ेदार गड़बड़ करवाओगे, उसकी फ़ोटो यहाँ आएगी।', notFound: 'अभी नहीं मिली',
     undo: 'वापस लो', startOver: 'फिर से शुरू', close: 'बंद करो', language: 'भाषा', nextOne: 'अगली बार: लड्डू। जल्दी आ रहा है।',
     moveUp: 'पहले करो', moveDown: 'बाद में करो', takeOut: 'हटा दो', sayAgain: 'फिर से बोलो', lookHere: 'यहाँ देखो', notReached: 'नानी यहाँ तक पहुँची ही नहीं',
-    starWorks: 'चाय बन गई', starExact: 'एक भी सवाल का निशान नहीं', starFixed: 'गड़बड़ करवाई, फिर ठीक की', stars: 'सितारे',
+    starExact: 'एक भी सवाल का निशान नहीं', starFixed: 'गड़बड़ करवाई, फिर ठीक की', stars: 'सितारे',
     yourProgram: 'यह प्रोग्राम तुमने लिखा है', yourProgramWhy: 'हर लाइन वही है जो तुमने नानी से कहा, बस Python में लिखी हुई।', keepPlaying: 'खेलते रहो',
     talk: 'दबाकर बोलो', listening: 'सुन रही हूँ', letGo: 'बोल लो, तब छोड़ना', tapAgain: 'बोल लो, फिर दोबारा दबाना', talkOrType: 'दबाकर बोलो, या लिखो', thinking: 'सोच रही हूँ', cancel: 'रहने दो',
     type: 'लिखकर बताओ', typeHere: 'लिखो, नानी क्या करे', send: 'नानी को बताओ', noMic: 'यहाँ माइक बंद है। लिखकर बताओ, या यह पेज Chrome या Safari में खोलो।',
     puzzles: 'गड़बड़ ठीक करो', puzzlesWhy: 'इन सब रेसिपी में कुछ गड़बड़ है। पता लगाओ, और ठीक करो।', nextPuzzle: 'अगली गड़बड़ रेसिपी', ownKitchen: 'मेरी अपनी रेसिपी',
-    dare: 'दोस्त से ठीक करवाओ', dareText: 'मैंने नानी की चाय बिगाड़ दी। तुम ठीक कर सकते हो?', copied: 'लिंक कॉपी हो गया। दोस्त को भेजो।', friendBroke: 'दोस्त ने नानी की चाय बिगाड़ दी। ठीक करोगे?',
+    dare: 'दोस्त से ठीक करवाओ', copied: 'लिंक कॉपी हो गया। दोस्त को भेजो।', kitchens: 'आज क्या बनाएँ?',
     yes: 'हाँ', no: 'नहीं', youSaid: 'तुमने कहा', tryAgain: 'फिर कोशिश करो',
     micTitle: 'क्या कोई बड़ा साथ है?', micWhy: 'माइक बच्चे की आवाज़ Sarvam AI को भेजता है, जो उसे शब्दों में बदलता है। यह खेल न आवाज़ रखता है, न शब्द।', micOk: 'बड़े यहाँ दबाएँ: माइक चालू करें', micNo: 'बिना माइक के खेलो',
     dangerTitle: 'अभी किसी बड़े को बताओ', childline: 'चाइल्डलाइन 1098', emergency: 'आपातकाल 112', backToGame: 'सब ठीक है। खेल पर वापस', madeWith: 'सुनना, समझना और आवाज़: Sarvam AI',
@@ -135,6 +140,44 @@ export const hi: Words = {
     almost_gaps: 'चाय तो बन गई! पर एक कार्ड पर अभी भी सवाल के निशान हैं। ठीक करोगे?',
     almost_break: 'चाय तो बन गई! अब मुझसे कोई गड़बड़ करवाओ, फिर उसे ठीक करो।',
 
+    goal_dal: 'अब कुकर में दाल बनवाओ। मुझे ठीक तीन सीटी वाली दाल पसंद है। सबसे पहले क्या करूँ?',
+    cooker_on_stove: 'कुकर गैस पर रख दिया।',
+    cooker_on_table: 'कुकर मेज़ पर। तुमने कहा तो यही सही।',
+    lid_on: 'ढक्कन कसकर लगा दिया।',
+    lid_off: 'ढक्कन खोल दिया। वाह, क्या ख़ुशबू है!',
+    lid_same: 'वह तो पहले से वैसा ही है, बेटा।',
+    lid_on_what: 'ढक्कन लगाऊँ किस पर? कुकर कहाँ है?',
+    whistled: 'जितनी सीटी तुमने कही थीं, उतनी आ गईं। अब गिनना बंद।',
+    whistles_had: 'इतनी सीटी तो मैं गिन चुकी। अब रुकने की ज़रूरत नहीं।',
+    steam_gone: 'भाप निकल गई। अब सब शांत है।',
+    refuse_steam: 'अभी इसमें भाप भरी है! मैं नहीं खोलूँगी, और तुम भी कभी मत खोलना। पहले गैस बंद, फिर भाप निकलने दो।',
+    oops_no_cooker: 'किसमें डालूँ? कुकर तो है ही नहीं। लो, सब चूल्हे पर!',
+    oops_on_lid: 'ढक्कन तो बंद है। लो, सब ऊपर ही गिर गया!',
+    oops_no_whistle: 'सीटी का इंतज़ार कर रही हूँ। नहीं आई। अभी भी नहीं आई...',
+    oops_whistle_night: 'कितनी सीटी पर रुकूँ? तुमने बताया नहीं। तो मैं गिनती रहूँगी... रात भर!',
+    oops_burnt: 'तुमने इतनी सीटी कही थीं, तो मैंने इतनी ही गिनीं। कुछ जलने की बू आ रही है?',
+    oops_dry: 'पानी कम है, तो भाप कैसे बने? बस धुआँ ही धुआँ!',
+
+    taste_dal_spill: 'मेरी दाल तो पूरे चूल्हे पर है। कुकर कहाँ था?',
+    taste_no_dal: 'दाल कहाँ है? मैं तो हवा खा रही हूँ।',
+    taste_burnt: 'यह दाल तो काली हो गई! इससे तो दीवार पर लिख लूँ।',
+    taste_cooker_left_on: 'गैस चालू करने को कहा था, बंद करने को किसी ने नहीं कहा। दाल काली हो गई!',
+    taste_raw_dal: 'कड़क, कड़क। इस दाल को और सीटी चाहिए थीं।',
+    taste_lid_on: 'खाऊँ कैसे? ढक्कन तो बंद है!',
+    taste_no_whistle: 'खर्र... हूँ? सीटी आई क्या? मैं अभी भी इसी काम पर रुकी हूँ।',
+    taste_whistle_night: 'चार हज़ार एक, चार हज़ार दो... मैं रुकूँ कब?',
+    taste_mushy: 'एकदम घुली हुई दाल। मेरे दाँतों के लिए बढ़िया!',
+    taste_no_salt: 'दाल तो बन गई! पर नमक कौन भूल गया?',
+    taste_dal_good: 'वाह! एकदम बढ़िया दाल। एक ही काम तब तक करो, जब तक रुकने का समय न हो। इसे लूप कहते हैं, बेटा!',
+
+    hint_cooker_start: 'पहले कुकर। उसे कहाँ रखूँ?',
+    hint_dal_spill: 'दाल डालने से पहले, कुकर कहाँ है? और वह खुला है?',
+    hint_no_whistle: 'सीटी तभी आती है, जब ढक्कन लगा हो और गैस चालू हो। क्या छूट गया?',
+    hint_endless_whistles: 'गिनती बताओ, नहीं तो मैं रुकूँगी ही नहीं। मुझे कितनी सीटी पसंद हैं?',
+    hint_crunchy_dal: 'सीटी की गिनती देखो। मैंने कितनी कही थीं?',
+    hint_burnt_dal: 'ज़्यादा सीटी, कम पानी, या गैस अभी भी चालू? एक-एक करके देखो।',
+    hint_lid_on: 'पहले गैस बंद, फिर भाप निकले, और उसके बाद ही ढक्कन।',
+    hint_no_dal: 'कुकर में सबसे ज़रूरी चीज़ तो डाली ही नहीं। हम बना क्या रहे हैं?',
     hint_start: 'पतीले से शुरू करो। उसे कहाँ रखूँ?',
     hint_empty: 'पतीले में सबसे पहले क्या डालते हैं? कुछ पीने वाली चीज़।',
     hint_no_pan: 'डालने से पहले बताओ, डालूँ किसमें?',
@@ -151,9 +194,14 @@ export const hi: Words = {
     hint_on_head: 'कहाँ रखूँ, यह भी बताओ। गैस पर? मेज़ पर?',
     hint_done: 'मुझे लगता है चाय तैयार है। परोसो दबाओ!',
   },
-  puzzles: { foam: 'पूरी रसोई में झाग', stove: 'चूल्हे पर दूध', asleep: 'नानी सो गई', packet: 'पूरा पैकेट', crunchy: 'कुरकुरी चाय, कप ग़ायब' },
+  dishes: {
+    chai: { name: 'चाय', works: 'चाय बन गई', broke: 'मैंने नानी की चाय बिगाड़ दी। तुम ठीक कर सकते हो?', friendBroke: 'दोस्त ने नानी की चाय बिगाड़ दी। ठीक करोगे?' },
+    cooker: { name: 'दाल', works: 'दाल बन गई', broke: 'मैंने नानी की दाल बिगाड़ दी। तुम ठीक कर सकते हो?', friendBroke: 'दोस्त ने नानी की दाल बिगाड़ दी। ठीक करोगे?' },
+  },
+  puzzles: { night: 'रात भर सीटी', raw: 'कुरकुरी दाल', black: 'काली दाल', silent: 'एक भी सीटी नहीं', shut: 'कुकर खुलता ही नहीं', foam: 'पूरी रसोई में झाग', stove: 'चूल्हे पर दूध', asleep: 'नानी सो गई', packet: 'पूरा पैकेट', crunchy: 'कुरकुरी चाय, कप ग़ायब' },
   oops: {
     no_pan: 'चूल्हे पर दूध', cold_milk: 'ठंडे दूध का इंतज़ार', too_early: 'गुनगुनी चाय', endless_wait: 'खड़े-खड़े सो गई', gas_left_on: 'झाग ही झाग',
     no_cup: 'मेज़ पर चाय', just_milk: 'बिना चाय की चाय', no_amount: 'पूरा पैकेट', chewy: 'कुरकुरी चाय', on_head: 'सिर पर पतीला',
+    dal_spill: 'चूल्हे पर दाल', no_whistle: 'सीटी नहीं आई', endless_whistles: 'रात भर सीटी', crunchy_dal: 'कुरकुरी दाल', burnt_dal: 'काली दाल',
   },
 };

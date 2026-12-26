@@ -1,19 +1,22 @@
-// Five broken recipes. The child watches, finds the step that is wrong, and fixes it.
-import { cleanStep } from './chai.ts';
+// Broken recipes, five for each dish. The child watches, finds the step that is wrong, and fixes it.
+import { LEVELS } from '../levels/index.ts';
+import type { LevelId } from '../levels/index.ts';
 import { hasGaps } from './program.ts';
 import type { NewStep } from './program.ts';
 import type { Step } from './types.ts';
-import { run, taste } from './world.ts';
 
 type Short = [action: string, item?: string, details?: Record<string, number | string | null>];
-export function fromShort([action, item, details = {}]: Short): NewStep | null {
-  return cleanStep({ action, item, details: Object.fromEntries(Object.entries(details).map(([k, v]) => [k, v === null ? null : { value: v, words: '' }])) });
+export function fromShort(level: LevelId, [action, item, details = {}]: Short): NewStep | null {
+  return LEVELS[level].clean({ action, item, details: Object.fromEntries(Object.entries(details).map(([k, v]) => [k, v === null ? null : { value: v, words: '' }])) });
 }
 const PAN: Short = ['put', 'pan', { on: 'stove' }], CUP: Short = ['put', 'cup', { on: 'table' }], STRAIN: Short = ['strain', 'chai', { into: 'cup' }];
 const ON: Short = ['gas', undefined, { state: 'on' }], OFF: Short = ['gas', undefined, { state: 'off' }], BOIL: Short = ['wait', undefined, { until: 'boiling' }];
 const milk = (cups: number | null = 2): Short => ['pour', 'milk', { cups }], tea = (spoons: number | null = 2): Short => ['add', 'tea', { spoons }];
 
-const RECIPES = {
+const COOKER: Short = ['put', 'cooker', { on: 'stove' }], DAL: Short = ['add', 'dal', { cups: 1 }], WATER: Short = ['pour', 'water', { cups: 3 }], SALT: Short = ['add', 'salt', { spoons: 1 }], LID: Short = ['close', 'lid'], OPEN: Short = ['open', 'lid'], NO_STEAM: Short = ['wait', undefined, { until: 'nosteam' }];
+const whistles = (n: number | null): Short => ['wait', undefined, { whistles: n }];
+
+const CHAI = {
   /** a step is missing */
   foam: [PAN, milk(), tea(), ON, BOIL, CUP, STRAIN],
   /** two steps are the wrong way round */
@@ -25,10 +28,24 @@ const RECIPES = {
   /** two things are wrong at once */
   crunchy: [PAN, milk(), tea(), ON, BOIL, OFF, ['pour', 'chai', { into: 'cup' }], CUP],
 } satisfies Record<string, Short[]>;
+const DALS = {
+  /** a loop with no end */
+  night: [COOKER, DAL, WATER, SALT, LID, ON, whistles(null), OFF, NO_STEAM, OPEN],
+  /** a loop that stops too soon */
+  raw: [COOKER, DAL, WATER, SALT, LID, ON, whistles(1), OFF, NO_STEAM, OPEN],
+  /** a loop that runs too long */
+  black: [COOKER, DAL, WATER, SALT, LID, ON, whistles(8), OFF, NO_STEAM, OPEN],
+  /** a loop waiting for something that cannot happen */
+  silent: [COOKER, DAL, WATER, SALT, ON, whistles(3), OFF, LID, NO_STEAM, OPEN],
+  /** the second loop is missing */
+  shut: [COOKER, DAL, WATER, SALT, LID, ON, whistles(3), OFF, OPEN],
+} satisfies Record<string, Short[]>;
 
-export type PuzzleId = keyof typeof RECIPES;
-export const PUZZLES = Object.entries(RECIPES).map(([id, list]) => ({ id: id as PuzzleId, steps: (list as Short[]).map((s) => fromShort(s)!) }));
-export const isPuzzle = (x: unknown): x is PuzzleId => typeof x === 'string' && Object.hasOwn(RECIPES, x);
+export type PuzzleId = keyof typeof CHAI | keyof typeof DALS;
+export type Puzzle = { id: PuzzleId; level: LevelId; steps: NewStep[] };
+const list = (level: LevelId, all: Record<string, Short[]>): Puzzle[] => Object.entries(all).map(([id, steps]) => ({ id: id as PuzzleId, level, steps: steps.map((s) => fromShort(level, s)!) }));
+export const PUZZLES: Puzzle[] = [...list('chai', CHAI), ...list('cooker', DALS)];
+export const isPuzzle = (x: unknown): x is PuzzleId => PUZZLES.some((p) => p.id === x);
 
-/** good chai, nothing left out, and no accident on the way */
-export const isRight = (steps: Step[]): boolean => { const t = taste(steps); return t.works && !t.oops && !hasGaps(steps) && !run(steps).oops.length; };
+/** good food, nothing left out, and no accident on the way */
+export function isRight(steps: Step[], level: LevelId = 'chai'): boolean { const { run, taste } = LEVELS[level], t = taste(steps); return t.works && !t.oops && !hasGaps(steps) && !run(steps).oops.length; }

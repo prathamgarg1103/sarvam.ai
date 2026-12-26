@@ -3,8 +3,8 @@ import type { LineId } from '../words/lines.ts';
 /** Something the child said exactly, with the words they used for it. */
 export type Detail = { value: number | string; words: string };
 
-export type Action = 'put' | 'pour' | 'add' | 'stir' | 'gas' | 'wait' | 'strain';
-export type Item = 'pan' | 'cup' | 'strainer' | 'milk' | 'water' | 'chai' | 'tea' | 'sugar' | 'ginger' | 'cardamom';
+export type Action = 'put' | 'pour' | 'add' | 'stir' | 'gas' | 'wait' | 'strain' | 'close' | 'open';
+export type Item = 'pan' | 'cup' | 'strainer' | 'milk' | 'water' | 'chai' | 'tea' | 'sugar' | 'ginger' | 'cardamom' | 'cooker' | 'lid' | 'dal' | 'salt' | 'haldi';
 
 export type Step = {
   id: string;
@@ -20,10 +20,15 @@ export type OopsId =
   // no chai
   | 'no_pan' | 'cold_milk' | 'too_early' | 'endless_wait' | 'gas_left_on' | 'no_cup' | 'just_milk'
   // still chai, but funny
-  | 'no_amount' | 'chewy' | 'on_head';
+  | 'no_amount' | 'chewy' | 'on_head'
+  // no dal
+  | 'dal_spill' | 'no_whistle' | 'endless_whistles' | 'crunchy_dal' | 'burnt_dal';
 
 export type Contents = { milk: number; water: number; tea: number; sugar: number; ginger: number; cardamom: number };
 export type Place = 'shelf' | 'stove' | 'table' | 'cup' | 'head';
+
+/** the pressure cooker */
+export type Pot = { at: Place; lid: boolean; /** still under pressure */ steam: boolean; whistles: number; burnt: boolean; dal: number; water: number; salt: number; haldi: number };
 
 export type Kitchen = {
   pan: Place;
@@ -41,11 +46,14 @@ export type Kitchen = {
   onStove: Item[];
   /** chai landed on the table */
   onTable: boolean;
+  /** only when there is dal to make */
+  pot?: Pot;
 };
 
 export type Act =
   | 'put' | 'put_on_head' | 'pour' | 'spill' | 'add' | 'stir' | 'stir_air' | 'gas_on' | 'gas_off'
-  | 'boil' | 'boil_over' | 'wait' | 'wait_cold' | 'sleep' | 'fill_cup' | 'fill_table' | 'puzzled' | 'refuse';
+  | 'boil' | 'boil_over' | 'wait' | 'wait_cold' | 'sleep' | 'fill_cup' | 'fill_table' | 'puzzled' | 'refuse'
+  | 'lid_on' | 'lid_off' | 'whistle' | 'whistle_night' | 'smoke';
 
 export type GameEvent = {
   stepId: string;
@@ -56,6 +64,8 @@ export type GameEvent = {
   whole?: boolean;
   /** poured through the strainer */
   strained?: boolean;
+  /** the count before and after a loop */
+  whistles?: [from: number, to: number];
   oops?: OopsId;
   line: LineId;
   before: Kitchen;

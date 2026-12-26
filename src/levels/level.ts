@@ -1,6 +1,7 @@
 // What every level gives the rest of the game. The screen, the server and the voice know nothing else about a dish.
 import type { Edit, NewStep } from '../game/program.ts';
-import type { Outcome, Step, Tasting } from '../game/types.ts';
+import type { Idea } from '../game/ideas.ts';
+import type { Kitchen, Outcome, Step, Tasting } from '../game/types.ts';
 import type { LineId } from '../words/lines.ts';
 
 /** One thing that can be said about an action: how much, or which. */
@@ -25,10 +26,10 @@ export type Vocabulary = {
   listenFor: { en: string[]; hi: string[] };
 };
 
-export type Idea = { id: string; step: NewStep; /** the accident it is likely to cause */ oops?: string };
-
 export type Level = {
   id: string;
+  /** what Nani asks for */
+  goal: LineId;
   vocabulary: Vocabulary;
   /** turns anything into a step she knows, or null: used on the AI's answers and on saved games */
   clean(raw: unknown): NewStep | null;
@@ -42,5 +43,7 @@ export type Level = {
   answers(step: NewStep): NewStep[];
   /** the step as Python; ??? marks what nobody said */
   python(step: Step): string;
+  /** the kitchen before the first step */
+  fresh(): Kitchen;
 };
 export type { Edit, NewStep };

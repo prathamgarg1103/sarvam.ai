@@ -2,17 +2,12 @@
 // Every frame starts from the resting kitchen, so the picture can never drift away from the rules.
 import { THREE, D, G, EMITTERS, setSize, clamp, lerp, smooth, recolor, fade } from './engine/core.js';
 import { Nani } from './engine/nani.js';
+import { buildCooker, burns, COOKER_ACTS, COOKER_REACT, restCooker } from './cooker.js';
+import { arm, between, hold, seg, set, spot, tilted, V } from './moves.js';
 import { brew, buildKitchen, daylight, SPOTS, TOP } from './kitchen.js';
 
-const V = (p) => new THREE.Vector3(...p);
-const seg = (t, a, b) => smooth(a, b, t), hold = (t, a, b, c, d) => seg(t, a, b) * (1 - seg(t, c, d));
-const set = (o, { p, r }) => { o.position.set(...p); o.rotation.set(r[0] * D, r[1] * D, r[2] * D); };
-const between = (a, b, k, lift = 0) => ({ p: a.p.map((v, i) => lerp(v, b.p[i], k) + (i === 1 ? Math.sin(Math.PI * k) * lift : 0)), r: a.r.map((v, i) => lerp(v, b.r[i], k)) });
-const spot = (o, local) => { o.updateWorldMatrix(true, false); return o.localToWorld(V(local)); };
 const mixed = (a, b, k) => Object.fromEntries(Object.keys(b).map((i) => [i, typeof b[i] === 'number' ? lerp(a?.[i] ?? 0, b[i], k) : b[i]]));
 const wet = (c) => (c ? c.milk + c.water : 0);
-/** where to hold something so that its lip is at `lip` while it is tilted */
-const tilted = (o, lip, deg) => { const c = Math.cos(deg * D), s = Math.sin(deg * D), [x, y] = o.lip; return { p: [lip[0] - (x * c - y * s), lip[1] - (x * s + y * c), lip[2]], r: [0, 0, deg] }; };
 
 const STOVE = SPOTS.pan.stove.p, CUP = SPOTS.cup.table.p, MESS = [.3, TOP, .66];
 const CAMS = {
@@ -26,7 +21,7 @@ export class Stage {
     this.gl = new THREE.WebGLRenderer({ canvas, antialias: false, alpha: false, powerPreference: 'low-power' });
     this.gl.setPixelRatio(1); this.gl.outputColorSpace = THREE.LinearSRGBColorSpace; this.gl.toneMapping = THREE.NoToneMapping;
     this.scene = new THREE.Scene(); this.lens = new THREE.PerspectiveCamera(30, 1, .1, 30);
-    this.K = buildKitchen(this.scene); this.nani = new Nani(); this.nani.dress({}); this.scene.add(this.nani.root);
+    this.K = buildKitchen(this.scene); buildCooker(this.scene, this.K); this.nani = new Nani(); this.nani.dress({}); this.scene.add(this.nani.root);
     this.t = 1; this.clock = 610; this.dark = 0; this.mode = 'idle'; this.face = null; this.stance = { from: 'ready', to: 'ready', since: 0 };
     this.k = null; this.job = null; this.cam = { ...CAMS.wide, t: [...CAMS.wide.t] }; this.running = false;
     this.finish = finishPass(); this.resize();
@@ -36,7 +31,7 @@ export class Stage {
   /** Show this kitchen at once. Whatever she was doing stops. */
   show(kitchen) { this.stopJob(); this.k = kitchen; }
   /** Act out one event. Resolves when she is done. */
-  play(event, options = {}) { this.stopJob(); this.k = event.before; return this.begin(ACTS[event.act](this, event), event.after, options); }
+  play(event, options = {}) { this.stopJob(); this.k = event.before; return this.begin(((event.before.pot && COOKER_ACTS[event.act]) || ACTS[event.act])(this, event), event.after, options); }
   /** Taste it: the ending the rules decided on. */
   serve(tasting, kitchen, options = {}) { this.stopJob(); this.k = kitchen; const act = tasteAct(this, tasting, kitchen); return this.begin(act, act.end ?? kitchen, options); }
   /** 'idle' | 'listen' | 'think' | 'talk', and the face to pull while she talks */
@@ -52,12 +47,13 @@ export class Stage {
 
   // ---------- the clockwork ----------
   /** onTalk: the moment her line should start. onPhoto: a small picture of the last moment. */
-  begin(act, end, { speed = 1, onTalk, onPhoto }) { return new Promise((done) => { this.job = { act, end, speed, onTalk, onPhoto, t: 0, said: 0, done }; }); }
+  begin(act, end, { speed = 1, onTalk, onPhoto, onCount }) { return new Promise((done) => { this.job = { act, end, speed, onTalk, onPhoto, onCount, t: 0, said: 0, counted: 0, done }; }); }
   stopJob() { const j = this.job; this.job = null; this.K.grains.on = [0, -1]; if (j) { this.k = j.end; j.done(); } }
   tick(dt) {
     this.t += dt; const j = this.job; if (!j) return;
     j.t += dt * j.speed; const s = j.act.sounds ?? [];
     while (j.said < s.length && s[j.said][0] <= j.t) { if (j.speed <= 1.5) this.onSound(s[j.said][1]); j.said++; }
+    for (const c = j.act.counts ?? []; j.counted < c.length && c[j.counted][0] <= j.t; j.counted++) j.onCount?.(c[j.counted][1]);
     if (j.onTalk && j.t >= (j.act.talk ?? .1)) { const talk = j.onTalk; j.onTalk = null; talk(); }
     if (j.t < j.act.dur) return;
     if (j.onPhoto) { j.t = j.act.dur - .02; this.draw(); j.onPhoto(this.photo()); }
@@ -99,6 +95,7 @@ export class Stage {
     this.puddle(K.spill, wetSpill || over ? 1 : 0, wetSpill ? K[wetSpill].colour : brew(k.inPan, k.boiled)); this.heap(dry ? 1 : 0, dry);
     this.puddle(K.mess, k.onTable ? 1 : 0, brew(wet(k.inPan) ? k.inPan : { milk: 1, water: 0, tea: 1 }, k.boiled));
     this.foaming(k.foam ? 1 : 0); K.stream.visible = K.stream2.visible = false;
+    restCooker(this, k);
   }
   fill(name, c, boiled) {
     const o = this.K[name], w = wet(c), on = w > 0.001, level = clamp(w / (name === 'pan' ? 4 : 1.2));
@@ -117,14 +114,14 @@ export class Stage {
   sprinkle(at, colour, on) { const g = this.K.grains; if (on) { if (g.on[1] < this.t) g.on = [this.t, 1e9]; g.at = [at.x, at.y, at.z]; recolor(g.obj, colour); } else if (g.on[1] > this.t) g.on = [g.on[0], this.t]; }
 
   /** where a thing is standing in this kitchen, her head included */
-  where(name, k) { return k[name] === 'head' ? this.onHead(name, k) : SPOTS[name][k[name]] ?? SPOTS[name].shelf; }
+  where(name, k) { if (name === 'cooker') return k.pot.at === 'head' ? this.onHead(name, k) : SPOTS.cooker[k.pot.at]; return k[name] === 'head' ? this.onHead(name, k) : SPOTS[name][k[name]] ?? SPOTS[name].shelf; }
   onHead(name, k) {
     const h = this.nani.j.head; h.updateWorldMatrix(true, false); let y = .635;
     for (const [n, tall] of [['pan', .155], ['cup', .165], ['strainer', .06]]) { if (n === name) break; if (k[n] === 'head') y += tall; }
-    const e = new THREE.Euler().setFromQuaternion(h.getWorldQuaternion(new THREE.Quaternion())), upside = name === 'pan';
-    return { p: h.localToWorld(V([0, upside ? y + .155 : y, -.02])).toArray(), r: [e.x / D, e.y / D, e.z / D + (upside ? 180 : 0)] };
+    const e = new THREE.Euler().setFromQuaternion(h.getWorldQuaternion(new THREE.Quaternion())), upside = name === 'pan' || name === 'cooker';
+    return { p: h.localToWorld(V([0, upside ? y + (name === 'pan' ? .155 : .172) : y, -.02])).toArray(), r: [e.x / D, e.y / D, e.z / D + (upside ? 180 : 0)] };
   }
-  stack(k, a) { let any = false; for (const n of ['pan', 'cup', 'strainer']) if (k[n] === 'head') { any = true; if (a.holding !== n) set(this.K[n], this.onHead(n, k)); } this.nani.j.bun.visible = !any && !a.hat; }
+  stack(k, a) { let any = false; for (const n of ['pan', 'cup', 'strainer']) if (k[n] === 'head') { any = true; if (a.holding !== n) set(this.K[n], this.onHead(n, k)); } if (k.pot?.at === 'head') { any = true; if (a.holding !== 'cooker') set(this.K.cooker, this.onHead('cooker', k)); } this.nani.j.bun.visible = !any && !a.hat; }
 
   film(name) {
     const { cam, lens, t } = this, to = CAMS[this.calm ? 'wide' : name], k = this.cut ? 1 : .07; this.cut = false;
@@ -155,12 +152,11 @@ const MOODS = {
 };
 
 // ---------- one act for each thing that can happen ----------
-const arm = (o, k) => ({ [o.side]: { at: spot(o, o.grip), k } });
 
 /** pick something up and put it somewhere */
 function put(S, e) {
   const o = S.K[e.item], from = S.where(e.item, e.before), onHead = e.to === 'head';
-  return { dur: onHead ? 1.7 : 1.2, cam: onHead ? 'wide' : e.item === 'pan' ? 'work' : 'cup', sounds: [[.25, 'pick'], [.9, e.item === 'cup' ? 'clink' : 'clank']], draw(t) {
+  return { dur: onHead ? 1.7 : 1.2, cam: onHead ? 'wide' : e.item === 'pan' || e.item === 'cooker' ? 'work' : 'cup', sounds: [[.25, 'pick'], [.9, e.item === 'cup' ? 'clink' : 'clank']], draw(t) {
     const k = seg(t, .26, .92); set(o, between(from, onHead ? S.onHead(e.item, e.after) : SPOTS[e.item][e.to], k, onHead ? .3 : .12));
     return { hands: arm(o, hold(t, 0, .24, 1, 1.2)), holding: e.item, hat: onHead && t > .6, pose: onHead && t > 1.05 ? 'hips' : 'work', face: onHead ? (t > 1 ? 'proud' : 'think') : 'normal' };
   } };
@@ -242,9 +238,10 @@ const REACT = {
   taste_no_pan: { pose: 'point_left', face: 'sad', sound: 'hm' }, taste_no_cup: { pose: 'shrug', face: 'wide', sound: 'hm' }, taste_boiled_over: { pose: 'gasp', face: 'shock', sound: 'splat' }, taste_asleep: { pose: 'gasp', face: 'wide', sound: 'snore' }, taste_empty: { pose: 'shrug', face: 'sad', sound: 'hm' }, taste_nothing: { pose: 'shrug', face: 'smug', sound: 'hm' },
 };
 function tasteAct(S, { line }, k) {
+  if (line === 'taste_cooker_left_on') return burns(S, k);
   if (line === 'taste_gas_left_on') { const act = boil(S, { act: 'boil_over', before: k }); return { ...act, end: { ...k, foam: true } }; }
   if (line === 'taste_no_cup' && !k.onTable && wet(k.inPan)) { const after = { ...k, onTable: true }; return { ...serveOut(S, { act: 'fill_table', before: k, after }), end: after }; }
-  const R = REACT[line] ?? REACT.taste_empty, o = S.K.cup, sips = k.inCup && wet(k.inCup) > 0 && k.cup === 'table', home = SPOTS.cup.table, r0 = sips ? 1.9 : .5;
+  const R = REACT[line] ?? COOKER_REACT[line] ?? REACT.taste_empty, o = S.K.cup, sips = k.inCup && wet(k.inCup) > 0 && k.cup === 'table', home = SPOTS.cup.table, r0 = sips ? 1.9 : .5;
   const react = (t) => ({ pose: R.pose, face: R.face, party: R.party, shake: R.shake, chew: R.chews ? (Math.sin(t * 16) > 0 ? .3 : 0) : 0, eyes: R.chews ? 'half' : undefined });
   return { dur: r0 + 1.8, talk: r0, cam: sips ? 'face' : 'wide', sounds: [...(sips ? [[.25, 'pick'], [1.05, 'sip']] : []), [r0, R.sound]], draw(t) {
     if (!sips) return t < r0 ? { pose: 'look_down', face: 'think' } : react(t);

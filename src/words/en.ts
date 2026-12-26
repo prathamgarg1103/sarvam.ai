@@ -2,11 +2,11 @@ import { fraction } from '../game/program.ts';
 import type { Detail, Step } from '../game/types.ts';
 import type { Card, Words } from './index.ts';
 
-const NAMES: Record<string, string> = { pan: 'pan', cup: 'cup', strainer: 'strainer', milk: 'milk', water: 'water', chai: 'chai', tea: 'tea leaves', sugar: 'sugar', ginger: 'ginger', cardamom: 'cardamom' };
+const NAMES: Record<string, string> = { pan: 'pan', cup: 'cup', strainer: 'strainer', milk: 'milk', water: 'water', chai: 'chai', tea: 'tea leaves', sugar: 'sugar', ginger: 'ginger', cardamom: 'cardamom', cooker: 'cooker', lid: 'lid', dal: 'dal', salt: 'salt', haldi: 'haldi' };
 const many = (d: Detail, one: string) => `${fraction(Number(d.value))} ${one}${Number(d.value) > 1 ? 's' : ''}`;
 
 function card({ action, item = 'pan', details: d }: Step): Card {
-  const thing = NAMES[item]!, amount = d.cups ?? d.spoons ?? d.pieces, unit = action === 'pour' ? 'cup' : item === 'tea' || item === 'sugar' ? 'spoon' : 'piece';
+  const thing = NAMES[item]!, amount = d.cups ?? d.spoons ?? d.pieces, unit = 'cups' in d ? 'cup' : 'spoons' in d ? 'spoon' : 'piece';
   const into = d.into?.value === 'cup' ? ' to the cup' : '';
   switch (action) {
     case 'put': return d.on ? { text: `Put the ${thing} on the ${d.on.value}` } : { text: `Put the ${thing}`, gap: 'Put it where?' };
@@ -17,7 +17,11 @@ function card({ action, item = 'pan', details: d }: Step): Card {
     case 'stir': return { text: 'Stir it' };
     case 'gas': return { text: d.state?.value === 'off' ? 'Turn off the gas' : 'Turn on the gas' };
     case 'strain': return d.into ? { text: `Strain the chai into the ${d.into.value}` } : { text: 'Strain the chai', gap: 'Strain it into what?' };
+    case 'close': return { text: 'Close the lid' };
+    case 'open': return { text: 'Open the lid' };
     case 'wait':
+      if ('whistles' in d) return d.whistles ? { text: `Wait until ${many(d.whistles, 'whistle')}` } : { text: 'Wait for the whistles', gap: 'How many?' };
+      if (d.until?.value === 'nosteam') return { text: 'Wait until the steam is gone' };
       if (d.minutes) return { text: `Wait ${many(d.minutes, 'minute')}` };
       if (d.seconds) return { text: `Wait ${many(d.seconds, 'second')}` };
       return d.until ? { text: 'Wait until it boils' } : { text: 'Wait', gap: 'Until when?' };
@@ -26,13 +30,14 @@ function card({ action, item = 'pan', details: d }: Step): Card {
 
 const answer: Words['answer'] = ({ item, details: d }) => {
   if (d.on) return `On the ${d.on.value}`;
+  if (d.whistles) return many(d.whistles, 'whistle');
   if (d.cups) return many(d.cups, 'cup');
   if (d.spoons) return many(d.spoons, 'spoon');
   if (d.pieces) return many(d.pieces, item === 'ginger' ? 'piece' : 'pod');
   if (d.minutes) return many(d.minutes, 'minute');
   if (d.seconds) return many(d.seconds, 'second');
   if (d.into) return `Into the ${d.into.value}`;
-  return d.until ? 'Until it boils' : d.state?.value === 'off' ? 'Off' : 'On';
+  return d.until ? (d.until.value === 'nosteam' ? 'Until the steam is gone' : 'Until it boils') : d.state?.value === 'off' ? 'Off' : 'On';
 };
 
 export const en: Words = {
@@ -47,12 +52,12 @@ export const en: Words = {
     album: 'Oops album', albumEmpty: 'Every silly accident you cause gets a photo here.', notFound: 'Not found yet',
     undo: 'Undo', startOver: 'Start over', close: 'Close', language: 'Language', nextOne: 'Next: laddoos. Coming soon.',
     moveUp: 'Do it earlier', moveDown: 'Do it later', takeOut: 'Take it out', sayAgain: 'Say it again', lookHere: 'Look here', notReached: 'She never got to this one',
-    starWorks: 'The chai works', starExact: 'No question marks left', starFixed: 'Caused an accident, then fixed it', stars: 'stars',
+    starExact: 'No question marks left', starFixed: 'Caused an accident, then fixed it', stars: 'stars',
     yourProgram: 'You wrote this program', yourProgramWhy: 'Every line is something you told Nani, written in Python.', keepPlaying: 'Keep playing',
     talk: 'Hold and talk', listening: 'I am listening', letGo: 'Let go when you have said it', tapAgain: 'Tap again when you have said it', talkOrType: 'Hold and talk, or type', thinking: 'Thinking', cancel: 'Cancel',
     type: 'Type instead', typeHere: 'Type what Nani should do', send: 'Tell Nani', noMic: 'The mic is blocked here. Type instead, or open this page in Chrome or Safari.',
     puzzles: 'Fix my Nani', puzzlesWhy: 'Each of these recipes is broken. Find out why, and fix it.', nextPuzzle: 'Next broken recipe', ownKitchen: 'My own recipe',
-    dare: 'Dare a friend to fix this', dareText: "I broke Nani's chai. Can you fix it?", copied: 'Link copied. Send it to a friend.', friendBroke: "A friend broke Nani's chai. Can you fix it?",
+    dare: 'Dare a friend to fix this', copied: 'Link copied. Send it to a friend.', kitchens: 'What shall we cook?',
     yes: 'Yes', no: 'No', youSaid: 'You said', tryAgain: 'Try again',
     micTitle: 'Is a grown-up here?', micWhy: 'The mic sends what your child says to Sarvam AI, which turns it into words. This game never saves the voice or the words.', micOk: 'I am the grown-up. Turn on the mic', micNo: 'Play without the mic',
     dangerTitle: 'Tell a grown-up now', childline: 'Childline 1098', emergency: 'Emergency 112', backToGame: 'Everything is fine. Back to the game', madeWith: 'Hearing, understanding and voice by Sarvam AI',
@@ -131,6 +136,44 @@ export const en: Words = {
     almost_gaps: "It's chai! But one card still has question marks. Can you fix it?",
     almost_break: "It's chai! Now make me do something silly, and then fix it.",
 
+    goal_dal: 'Now make me dal in the pressure cooker. I like it after exactly three whistles. What do I do first?',
+    cooker_on_stove: 'Cooker on the stove.',
+    cooker_on_table: 'Cooker on the table. If you say so.',
+    lid_on: 'Lid on, shut tight.',
+    lid_off: 'Lid off. Mmm, smell that!',
+    lid_same: 'It already is, beta.',
+    lid_on_what: 'A lid needs a cooker under it. Where is it?',
+    whistled: "That's all the whistles you asked for. I stopped counting.",
+    whistles_had: 'I already counted that many, so there is nothing to wait for.',
+    steam_gone: 'The steam is gone. Now it is quiet.',
+    refuse_steam: "It's still full of steam! I won't open it, and neither should you. Gas off, then wait for the steam to go.",
+    oops_no_cooker: "Into what? There's no cooker. So it's all over the stove!",
+    oops_on_lid: "The lid is shut. So it's all on top!",
+    oops_no_whistle: 'I am listening for a whistle. Nothing. Still nothing...',
+    oops_whistle_night: "Stop at how many? You didn't say. So I'll keep counting... all night!",
+    oops_burnt: 'You said that many whistles, so I counted that many. Do you smell something?',
+    oops_dry: 'Not enough water, so no steam. Only smoke!',
+
+    taste_dal_spill: 'My dal is all over the stove. Where was the cooker?',
+    taste_no_dal: 'Where is the dal? I am eating air.',
+    taste_burnt: 'This dal is black! I could write on a wall with it.',
+    taste_cooker_left_on: 'You told me to turn the gas on. Nobody told me to turn it off, so the dal is black!',
+    taste_raw_dal: 'Crunch, crunch. This dal needed more whistles.',
+    taste_lid_on: 'How do I eat it? The lid is still on!',
+    taste_no_whistle: 'Zzz... hm? Did it whistle? I am still waiting at this step.',
+    taste_whistle_night: 'Four thousand and one, four thousand and two... When do I stop?',
+    taste_mushy: 'Very, very soft. Good for my teeth!',
+    taste_no_salt: 'It works! But somebody forgot the salt.',
+    taste_dal_good: 'Wah! Perfect dal. Do it again until it is time to stop: that is a loop, beta!',
+
+    hint_cooker_start: 'Start with the cooker. Where should I put it?',
+    hint_dal_spill: 'Before the dal goes in, where is the cooker? And is it open?',
+    hint_no_whistle: 'A cooker only whistles with its lid on and the gas on. What is missing?',
+    hint_endless_whistles: 'I need a number, or I never stop. How many whistles do I like?',
+    hint_crunchy_dal: 'Look at the number of whistles. How many did I ask for?',
+    hint_burnt_dal: 'Too many whistles, no water, or the gas still on? Look at each one.',
+    hint_lid_on: 'First the gas goes off, then the steam goes, and only then the lid.',
+    hint_no_dal: 'The cooker is missing the most important thing. What are we making?',
     hint_start: 'Start with the pan. Where should I put it?',
     hint_empty: 'What goes in the pan first? Something you can pour.',
     hint_no_pan: 'Before you pour, what should I pour it into?',
@@ -147,9 +190,14 @@ export const en: Words = {
     hint_on_head: 'Tell me where. On the stove? On the table?',
     hint_done: "I think it's ready. Tap Serve!",
   },
-  puzzles: { foam: 'Foam all over the kitchen', stove: 'Milk on the stove', asleep: 'Nani fell asleep', packet: 'The whole packet', crunchy: 'Crunchy chai, no cup' },
+  dishes: {
+    chai: { name: 'Chai', works: 'The chai works', broke: "I broke Nani's chai. Can you fix it?", friendBroke: "A friend broke Nani's chai. Can you fix it?" },
+    cooker: { name: 'Dal', works: 'The dal works', broke: "I broke Nani's dal. Can you fix it?", friendBroke: "A friend broke Nani's dal. Can you fix it?" },
+  },
+  puzzles: { night: 'Whistles all night', raw: 'Crunchy dal', black: 'Black dal', silent: 'Not one whistle', shut: 'The cooker won\'t open', foam: 'Foam all over the kitchen', stove: 'Milk on the stove', asleep: 'Nani fell asleep', packet: 'The whole packet', crunchy: 'Crunchy chai, no cup' },
   oops: {
     no_pan: 'Milk on the stove', cold_milk: 'Waiting for cold milk', too_early: 'Lukewarm chai', endless_wait: 'Asleep standing up', gas_left_on: 'Foam everywhere',
     no_cup: 'Chai on the table', just_milk: 'Chai with no chai', no_amount: 'The whole packet', chewy: 'Crunchy chai', on_head: 'A pan for a hat',
+    dal_spill: 'Dal on the stove', no_whistle: 'No whistle', endless_whistles: 'Whistles all night', crunchy_dal: 'Crunchy dal', burnt_dal: 'Black dal',
   },
 };

@@ -27,7 +27,7 @@ export function Tell({ v, play }: { v: View; play: Play }) {
 
   async function tell(said: string | Blob) {
     go('thinking'); setSure(null); play.attend('think');
-    for await (const l of askNani({ lang: v.lang, steps: v.game.steps, said })) {
+    for await (const l of askNani({ level: v.game.level, lang: v.lang, steps: v.game.steps, said })) {
       if ('heard' in l) { if (typeof said !== 'string') setText(l.heard.slice(0, MOST.textLength)); continue; }
       play.attend('idle');
       if ('edit' in l) play.edit(l.edit);

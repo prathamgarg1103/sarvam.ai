@@ -1,9 +1,11 @@
 // Level 1: what Nani can do in it, what to listen for, and the ideas a child can tap.
 import { run } from './world.ts';
-import type { Action, Detail, Item, OopsId, Step } from './types.ts';
+import { idea, suggest } from './ideas.ts';
+import type { Idea, Topic } from './ideas.ts';
+import type { Action, Detail, Item, Step } from './types.ts';
 import type { NewStep } from './program.ts';
 
-export const ITEMS: Record<Action, readonly Item[]> = {
+export const ITEMS: Partial<Record<Action, readonly Item[]>> = {
   put: ['pan', 'cup', 'strainer'],
   pour: ['milk', 'water', 'chai'],
   add: ['tea', 'sugar', 'ginger', 'cardamom'],
@@ -22,7 +24,7 @@ export function needs(action: Action, item?: Item): string | null {
     case 'gas': return 'state';
     case 'wait': return 'until';
     case 'strain': return 'into';
-    case 'stir': return null;
+    default: return null;
   }
 }
 
@@ -40,7 +42,7 @@ export function cleanStep(raw: unknown): NewStep | null {
   if (typeof action !== 'string' || !Object.hasOwn(ITEMS, action)) return null;
   const given = (typeof r.details === 'object' && r.details !== null ? r.details : {}) as Record<string, unknown>;
   const get = (n: string) => (Object.hasOwn(given, n) ? cleanDetail(n, given[n]) : null);
-  const allowed = ITEMS[action], item = allowed.length ? allowed.find((i) => i === r.item) : action === 'stir' ? 'pan' : action === 'strain' ? 'chai' : undefined;
+  const allowed = ITEMS[action]!, item = allowed.length ? allowed.find((i) => i === r.item) : action === 'stir' ? 'pan' : action === 'strain' ? 'chai' : undefined;
   if (allowed.length && !item) return null;
 
   const need = needs(action, item), details: Step['details'] = {};
@@ -64,14 +66,8 @@ export function answers(s: NewStep): NewStep[] {
   return ways.map(([k, value]) => cleanStep({ ...s, vague: undefined, details: { ...(s.action === 'wait' ? {} : s.details), [k]: { value, words: '' } } })!);
 }
 
-export type Idea = { id: string; step: NewStep; /** the accident it is likely to cause */ oops?: OopsId };
-
-const idea = (id: string, action: Action, item: Item | undefined, details: Record<string, string | number | null>, oops?: OopsId): Idea => ({
-  id, ...(oops && { oops }),
-  step: { action, ...(item && { item }), details: Object.fromEntries(Object.entries(details).map(([k, v]) => [k, v === null ? null : { value: v, words: '' }])) },
-});
 /** For each thing to say: the exact way, and the way people say it at home. */
-const TOPICS: { done: (s: Step) => boolean; exact: Idea; loose?: Idea }[] = [
+const TOPICS: Topic[] = [
   { done: (s) => s.action === 'put' && s.item === 'pan', exact: idea('pan', 'put', 'pan', { on: 'stove' }), loose: idea('pan?', 'put', 'pan', { on: null }, 'on_head') },
   { done: (s) => s.action === 'pour' && s.item !== 'chai', exact: idea('milk', 'pour', 'milk', { cups: 2 }), loose: idea('milk?', 'pour', 'milk', { cups: null }, 'no_amount') },
   { done: (s) => s.item === 'tea', exact: idea('tea', 'add', 'tea', { spoons: 2 }) },
@@ -84,18 +80,8 @@ const TOPICS: { done: (s: Step) => boolean; exact: Idea; loose?: Idea }[] = [
 ];
 export const IDEAS: Idea[] = TOPICS.flatMap((t) => (t.loose ? [t.exact, t.loose] : [t.exact]));
 
-/** Two to four things to tap: the next one said well, the same one said loosely, and something out of order. */
-export function ideas(steps: Step[]): Idea[] {
-  const stuck = run(steps).stoppedAt, same = (i: Idea) => steps.some((s) => s.action === i.step.action && s.item === i.step.item && JSON.stringify(Object.keys(s.details)) === JSON.stringify(Object.keys(i.step.details)) && Object.entries(s.details).every(([k, d]) => (d?.value ?? null) === (i.step.details[k]?.value ?? null)));
-  const left = TOPICS.filter((t) => !steps.some(t.done)), urgent = left.filter((t) => stuck && (t.exact.id === 'on' || t.exact.id === 'wait'));
-  const [next, second, , later] = [...urgent, ...left.filter((t) => !urgent.includes(t))];
-  const shown = [next?.loose, next?.exact, second?.exact, stuck ? undefined : (later ?? second)?.loose ?? later?.exact].filter((i): i is Idea => !!i && !same(i));
-  const some = [...new Set(shown)];
-  if (some.length < 2) some.push(...[idea('stir', 'stir', 'pan', {}), idea('ginger', 'add', 'ginger', { pieces: 1 }), idea('water', 'pour', 'water', { cups: 1 })].filter((i) => !same(i)).slice(0, 2 - some.length));
-  // a different order each time, but always the same one for the same steps
-  return some.sort((a, b) => order(a.id, steps.length) - order(b.id, steps.length));
-}
-const order = (id: string, n: number) => [...id].reduce((h, c) => (Math.imul(h ^ c.charCodeAt(0), 16777619) >>> 0), 2166136261 + n * 7919) % 97;
+export const ideas = (steps: Step[]): Idea[] =>
+  suggest({ topics: TOPICS, extras: [idea('stir', 'stir', 'pan', {}), idea('ginger', 'add', 'ginger', { pieces: 1 }), idea('water', 'pour', 'water', { cups: 1 })], urgentWhenStuck: ['on', 'wait'], run }, steps);
 
 /** Words Saaras should expect to hear, in each language. */
 export const LISTEN_FOR = {

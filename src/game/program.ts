@@ -1,6 +1,10 @@
 // The child's program: how it is edited, how it reads as Python, and how many stars it earns.
 import { run, taste } from './world.ts';
-import type { GameEvent, OopsId, Step } from './types.ts';
+import type { GameEvent, OopsId, Outcome, Step, Tasting } from './types.ts';
+
+/** the rules of a dish; chai's unless something else is cooking */
+type Rules = { run(s: Step[]): Outcome; taste(s: Step[]): Tasting };
+const CHAI: Rules = { run, taste };
 
 export type NewStep = Omit<Step, 'id'>;
 export type Edit =
@@ -24,11 +28,11 @@ const withIds = (old: Step[], fresh: NewStep[]): Step[] => {
 const endsSomewhere = (s: NewStep) => s.action === 'wait' && Object.values(s.details).some((d) => d !== null);
 
 /** Returns the same list when there is nothing to do, and never changes the old one. */
-export function applyEdit(steps: Step[], edit: Edit): Step[] {
+export function applyEdit(steps: Step[], edit: Edit, rules = CHAI): Step[] {
   if (edit.kind === 'add') {
     if (!edit.steps.length) return steps;
     // She is still standing at a wait that never ends, so whatever is said now happens before it.
-    const stuck = steps.findIndex((s) => s.id === run(steps).stoppedAt), [first, ...rest] = edit.steps;
+    const stuck = steps.findIndex((s) => s.id === rules.run(steps).stoppedAt), [first, ...rest] = edit.steps;
     if (stuck < 0) return [...steps, ...withIds(steps, edit.steps)];
     const wait = steps[stuck]!;
     if (endsSomewhere(first!) && !endsSomewhere(wait)) return [...steps.slice(0, stuck), { ...first!, id: wait.id }, ...withIds(steps, rest), ...steps.slice(stuck + 1)];
@@ -44,18 +48,18 @@ export function applyEdit(steps: Step[], edit: Edit): Step[] {
 }
 
 /** What to act out after a change: only the new steps, or everything again, quickly up to the change at `from`. */
-export function whatToPlay(old: Step[], now: Step[]): { reset: boolean; events: GameEvent[]; from: number } {
-  const differs = now.findIndex((s, i) => JSON.stringify(s) !== JSON.stringify(old[i])), same = differs < 0 ? now.length : differs, { events } = run(now);
+export function whatToPlay(old: Step[], now: Step[], rules = CHAI): { reset: boolean; events: GameEvent[]; from: number } {
+  const differs = now.findIndex((s, i) => JSON.stringify(s) !== JSON.stringify(old[i])), same = differs < 0 ? now.length : differs, { events } = rules.run(now);
   return same === old.length ? { reset: false, events: events.slice(same), from: 0 } : { reset: true, events, from: Math.min(same, events.length) };
 }
 
 export const hasGaps = (steps: Step[]): boolean => steps.some((s) => Object.values(s.details).includes(null));
 
 /** One when it works, one when nothing is left out, one for an accident caused and then fixed. */
-export function stars(steps: Step[], seen: OopsId[]): 0 | 1 | 2 | 3 {
-  const t = taste(steps);
+export function stars(steps: Step[], seen: OopsId[], rules = CHAI): 0 | 1 | 2 | 3 {
+  const t = rules.taste(steps);
   if (!t.works) return 0;
-  const now = [...run(steps).oops, t.oops], fixed = seen.some((o) => !now.includes(o));
+  const now = [...rules.run(steps).oops, t.oops], fixed = seen.some((o) => !now.includes(o));
   return (1 + Number(!hasGaps(steps)) + Number(fixed)) as 1 | 2 | 3;
 }
 

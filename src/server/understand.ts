@@ -49,6 +49,9 @@ const VAGUE = new Set([...words('थोड़ा थोड़ी थोड़े
 const NUMBER = new Set([...words('आधा आधी आधे एक दो तीन चार पाँच पांच डेढ़ ढाई'), ...'half quarter one two three four five aadha adha aadhi ek do teen char paanch dedh dhai'.split(' ')]);
 const isVague = (quote: string) => { const all = words(quote); return all.some((w) => VAGUE.has(w)) && !all.some((w) => NUMBER.has(w) || /\p{N}/u.test(w)); };
 
+/** "whistles" alone says what is counted, not how many */
+const onlyUnit = (quote: string, means: string) => { const unit = new Set(words(means)); return words(quote).every((w) => unit.has(w)); };
+
 const names = (means: string) => means.split(',').map((n) => n.trim());
 
 function rules({ vocabulary: { actions, sayings } }: Level): string {
@@ -127,7 +130,7 @@ function stated(raw: Raw, spec: ActionSpec, heard: string): Pick<NewStep, 'detai
     if (!fits) continue;
     if (name === PLAIN) details[name] = { value: value as string, words: '' };
     // "the pan" names the thing: it does not say where or how much
-    else if (typeof quote === 'string' && said(quote, heard) && !item.some((n) => said(quote, n))) details[name] = { value: value as string | number, words: quote };
+    else if (typeof quote === 'string' && said(quote, heard) && !item.some((n) => said(quote, n)) && !(d.type === 'number' && onlyUnit(quote, d.means))) details[name] = { value: value as string | number, words: quote };
   }
   return { details, ...(vague && { vague }) };
 }
@@ -180,7 +183,7 @@ export async function understand(sarvam: Sarvam, { level, heard, lang, steps }: 
 
   const questions: Record<string, Ask> = {};
   fresh.forEach((s, i) => { for (const [name, d] of Object.entries(s.details)) if (typeof d?.value === 'number') questions[`n${i}_${name}`] = {
-    type: 'noul', instructions: `Did the child really say the amount ${d.value} (${name}) for this step: ${level.python({ id: '', ...done[i]! })}?`,
+    type: 'noul', instructions: `Did the child really say the amount ${d.value} (${name}) for this step: ${[done[i]!.action, done[i]!.item].filter(Boolean).join(' ')}?`,
     criteria: { true: `The child said ${d.value} for it, as a word or a digit, in any language. "a" and "ek" are 1, "half" and "aadha" are 0.5`, false: 'The child gave no number for it, a vague amount, or a different number' },
   }; });
   if (!Object.keys(questions).length) return { edit };

@@ -3,6 +3,7 @@ import { Dialog, DialogHeader } from '@astryxdesign/core/Dialog';
 import type { Play, View } from '../client/play.ts';
 import { hasGaps } from '../game/program.ts';
 import { isRight, PUZZLES } from '../game/puzzles.ts';
+import { LEVELS } from '../levels/index.ts';
 import type { OopsId } from '../game/types.ts';
 import { WORDS } from '../words/index.ts';
 import { Icon, Star } from './icons.tsx';
@@ -12,13 +13,13 @@ const WIDTH = 'min(28rem, calc(100vw - 24px))';
 
 /** The chai worked: the stars, what each one is for, and the whole program. */
 export function Won({ v, play }: { v: View; play: Play }) {
-  const { ui, lines } = WORDS[v.lang], { steps, stars, tasted } = v.game, close = () => play.show(null);
-  const next = PUZZLES.find((p) => !v.solved.includes(p.id)), right = isRight(steps);
-  const exact = !hasGaps(steps), earned: [string, boolean][] = [[ui.starWorks, !!tasted?.works], [ui.starExact, exact], [ui.starFixed, stars === 3 || (stars === 2 && !exact)]];
+  const { ui, lines, dishes } = WORDS[v.lang], { steps, stars, tasted } = v.game, close = () => play.show(null);
+  const next = PUZZLES.find((p) => !v.solved.includes(p.id)), right = isRight(steps, v.game.level);
+  const exact = !hasGaps(steps), earned: [string, boolean][] = [[dishes[v.game.level].works, !!tasted?.works], [ui.starExact, exact], [ui.starFixed, stars === 3 || (stars === 2 && !exact)]];
   return (
     <Dialog isOpen={v.sheet === 'won'} onOpenChange={(o) => { if (!o) close(); }} width={WIDTH} maxHeight="88dvh" padding={5}>
       <DialogHeader title={ui.yourProgram} subtitle={ui.yourProgramWhy} onOpenChange={close} />
-      <pre className="program">{steps.map((s) => <Python key={s.id} step={s} />)}</pre>
+      <pre className="program">{steps.map((s) => <Python key={s.id} step={s} level={LEVELS[v.game.level]} />)}</pre>
       <ul className="earned">{earned.map(([why, on]) => <li key={why} data-on={on}><Star on={on} />{why}</li>)}</ul>
       <div className="choices stacked">
         {right && next ? <Button label={ui.nextPuzzle} variant="primary" icon={<Icon name="wrench" />} onClick={() => play.open(next.id)} /> : <Button label={ui.keepPlaying} variant="primary" onClick={close} />}

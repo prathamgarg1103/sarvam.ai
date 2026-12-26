@@ -167,3 +167,9 @@ test('a vague amount never becomes a number, even when the AI quotes it as one',
   const real = await ask('आधा चम्मच चीनी', { writes: { intent: 'add', steps: [{ action: 'add', item: 'sugar', spoons: { value: 0.5, words: 'आधा चम्मच' } }] } });
   assert.deepEqual('edit' in real && real.edit.kind === 'add' && real.edit.steps[0]!.details, { spoons: { value: 0.5, words: 'आधा चम्मच' } });
 });
+
+test('the name of what is counted is not a number', async () => {
+  const hear = (heard: string, words: string, value: number) => understand(pretend({ writes: { intent: 'add', steps: [{ action: 'wait', whistles: { value, words } }] } }), { level: LEVELS.cooker, heard, lang: 'hi', steps: [] });
+  for (const value of [0, 1]) assert.deepEqual(await hear('सीटी आने दो', 'सीटी', value), { edit: { kind: 'add', steps: [{ action: 'wait', details: { whistles: null } }] } });
+  assert.deepEqual(await hear('तीन सीटी आने दो', 'तीन सीटी', 3), { edit: { kind: 'add', steps: [{ action: 'wait', details: { whistles: { value: 3, words: 'तीन सीटी' } } }] } });
+});

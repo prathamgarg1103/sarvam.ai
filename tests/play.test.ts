@@ -58,13 +58,13 @@ describe('playing', () => {
     const { play, next, kept } = await started();
     play.edit(add(pan(), milk(), tea(), gasOn(), untilBoiling(), gasOff(), cup(), strain())); await next(8); kept.length = 0;
     void play.serve(); assert.equal(play.look().sheet, null); await next(2);
-    assert.equal(play.look().game.stars, 2); assert.equal(play.look().best, 2); assert.equal(play.look().sheet, 'won'); assert.deepEqual(kept, [{ stars: 2 }]);
+    assert.equal(play.look().game.stars, 2); assert.equal(play.look().best.chai, 2); assert.equal(play.look().sheet, 'won'); assert.deepEqual(kept, [{ stars: { chai: 2, cooker: 0 } }]);
   });
   test('failed chai: she points at a card, and no page opens', async () => {
     const { play, next } = await started();
     play.edit(add(pan(), milk(), tea(), cup(), strain())); await next(5);
     void play.serve(); await next(2);
-    assert.equal(play.look().sheet, null); assert.ok(play.look().at); assert.equal(play.look().best, 0);
+    assert.equal(play.look().sheet, null); assert.ok(play.look().at); assert.equal(play.look().best.chai, 0);
   });
   test('interrupted while tasting: no page opens over the new step', async () => {
     const { play, next } = await started();
@@ -73,9 +73,9 @@ describe('playing', () => {
     assert.equal(play.look().sheet, null);
   });
   test('the best score never goes down', async () => {
-    const { play, next } = await started(); play.remember({ lang: 'en', album: {}, stars: 3, mic: false, solved: [] });
+    const { play, next } = await started(); play.remember({ lang: 'en', album: {}, stars: { chai: 3, cooker: 0 }, mic: false, solved: [] });
     play.edit(add(pan(), milk(), tea(), gasOn(), untilBoiling(), gasOff(), cup(), strain())); await next(8);
-    void play.serve(); await next(2); assert.equal(play.look().best, 3);
+    void play.serve(); await next(2); assert.equal(play.look().best.chai, 3);
   });
   test('a new accident goes into the album with its photo, and keeps its first photo', async () => {
     const { play, next, kept } = await started(); kept.length = 0;

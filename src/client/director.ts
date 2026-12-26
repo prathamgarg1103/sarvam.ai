@@ -17,10 +17,12 @@ export type Tells = {
   line(l: LineId): void;
   /** the step she is doing or, after a tasting, the one that caused the result */
   step(id: string | null): void;
+  /** how far she has counted in a loop */
+  count(n: number): void;
   photo(o: OopsId, jpeg: string): void;
 };
 
-const FACES: [RegExp, Face][] = [[/^oops|^taste_(asleep|boiled)/, 'shock'], [/^taste_(good|sweet|strong)|^boiled$/, 'excited'], [/^taste_black|^hello|^goal/, 'happy'], [/^taste|^waited_cold|^nothing/, 'sad'], [/^refuse|^unsafe|^rude/, 'angry'], [/^hint|^ask|^which|^say_again|^didnt/, 'think'], [/^almost|^start_over|^fixed/, 'smug'], [/^danger/, 'wide']];
+const FACES: [RegExp, Face][] = [[/^oops|^taste_(asleep|boiled|burnt|cooker|whistle|no_whistle)/, 'shock'], [/^taste_(good|sweet|strong|dal_good|mushy|no_salt)|^boiled$|^lid_off$/, 'excited'], [/^taste_black|^hello|^goal/, 'happy'], [/^taste|^waited_cold|^nothing/, 'sad'], [/^refuse|^unsafe|^rude/, 'angry'], [/^hint|^ask|^which|^say_again|^didnt/, 'think'], [/^almost|^start_over|^fixed/, 'smug'], [/^danger/, 'wide']];
 const faceFor = (l: LineId): Face => FACES.find(([r]) => r.test(l))?.[1] ?? 'normal';
 
 /** Each of these resolves to true when she got to the end, and to false when something new came in first. */
@@ -51,16 +53,16 @@ export class Director {
     return this.#end();
   }
 
-  async act({ reset, events, from }: ReturnType<typeof whatToPlay>, first?: LineId): Promise<boolean> {
-    const now = this.#begin(events.at(-1)?.after ?? null);
+  async act({ reset, events, from, fresh = newKitchen() }: ReturnType<typeof whatToPlay> & { fresh?: Kitchen }, first?: LineId): Promise<boolean> {
+    const now = this.#begin(events.at(-1)?.after ?? (reset ? fresh : null));
     this.#tell.step(null);
-    if (reset) this.#stage.show(newKitchen());
+    if (reset) this.#stage.show(fresh);
     if (first) { this.#stage.mood('talk', faceFor(first)); await this.#say(first); if (!now()) return false; }
     for (const [i, e] of events.entries()) {
       this.#tell.step(e.stepId);
       if (reset && i < from) { await this.#stage.play(e, { speed: 5 }); if (!now()) return false; continue; }
       let talk: Promise<void> | undefined;
-      await this.#stage.play(e, { onTalk: () => { if (now()) talk = this.#say(e.line); }, onPhoto: (jpeg) => { if (e.oops) this.#tell.photo(e.oops, jpeg); } });
+      await this.#stage.play(e, { onTalk: () => { if (now()) talk = this.#say(e.line); }, onCount: (n) => { if (now()) this.#tell.count(n); }, onPhoto: (jpeg) => { if (e.oops) this.#tell.photo(e.oops, jpeg); } });
       if (!now()) return false;
       this.#stage.mood('talk', faceFor(e.line)); await talk;
       if (!now()) return false;

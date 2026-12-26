@@ -51,7 +51,7 @@ function sky(night) {
 }
 
 function label(text, c, bg) { const p = new Pix(64, 64, text); p.fill(bg).speck(60, [shade(bg, -.05)]); p.rect(0, 14, 64, 26, c).text(text, 32, 28, '#ffffff', 'bold 19px Arial'); return p.tex(); }
-const jar = (inside, lid, h = .15) => { const g = group({}, cyl(.072, .066, h, { c: inside, seg: 8, at: [0, h / 2, 0] }), cyl(.05, .05, .012, { c: '#fff6e2', seg: 8, at: [0, h + .004, 0] })); bake(g); g.lid = cyl(.078, .078, .04, { c: lid, seg: 8, at: [0, h + .02, 0] }); g.add(g.lid); return g; };
+export const jar = (inside, lid, h = .15) => { const g = group({}, cyl(.072, .066, h, { c: inside, seg: 8, at: [0, h / 2, 0] }), cyl(.05, .05, .012, { c: '#fff6e2', seg: 8, at: [0, h + .004, 0] })); bake(g); g.lid = cyl(.078, .078, .04, { c: lid, seg: 8, at: [0, h + .02, 0] }); g.add(g.lid); return g; };
 
 /** Builds the room into the scene and hands back the parts that move. */
 export function buildKitchen(scene) {

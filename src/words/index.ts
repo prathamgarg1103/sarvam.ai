@@ -1,4 +1,5 @@
 import type { PuzzleId } from '../game/puzzles.ts';
+import type { LevelId } from '../levels/index.ts';
 import type { OopsId, Step } from '../game/types.ts';
 import type { LineId } from './lines.ts';
 import { en } from './en.ts';
@@ -10,8 +11,8 @@ export type Card = { text: string; /** what was left out, as a question */ gap?:
 export type Ui = Record<
   | 'tagline' | 'grownUps' | 'recipe' | 'empty' | 'ideas' | 'serve' | 'album' | 'albumEmpty' | 'notFound' | 'undo' | 'startOver' | 'close' | 'language' | 'nextOne'
   | 'moveUp' | 'moveDown' | 'takeOut' | 'sayAgain' | 'lookHere' | 'notReached'
-  | 'starWorks' | 'starExact' | 'starFixed' | 'stars' | 'yourProgram' | 'yourProgramWhy' | 'keepPlaying'
-  | 'talk' | 'listening' | 'letGo' | 'tapAgain' | 'talkOrType' | 'puzzles' | 'puzzlesWhy' | 'nextPuzzle' | 'ownKitchen' | 'dare' | 'dareText' | 'copied' | 'friendBroke' | 'thinking' | 'cancel' | 'type' | 'typeHere' | 'send' | 'noMic' | 'yes' | 'no' | 'youSaid' | 'tryAgain'
+  | 'starExact' | 'starFixed' | 'stars' | 'yourProgram' | 'yourProgramWhy' | 'keepPlaying'
+  | 'talk' | 'listening' | 'letGo' | 'tapAgain' | 'talkOrType' | 'puzzles' | 'puzzlesWhy' | 'nextPuzzle' | 'ownKitchen' | 'dare' | 'copied' | 'kitchens' | 'thinking' | 'cancel' | 'type' | 'typeHere' | 'send' | 'noMic' | 'yes' | 'no' | 'youSaid' | 'tryAgain'
   | 'micTitle' | 'micWhy' | 'micOk' | 'micNo' | 'dangerTitle' | 'childline' | 'emergency' | 'backToGame' | 'madeWith',
   string
 >;
@@ -27,6 +28,8 @@ export type Words = {
   answer: (s: Pick<Step, 'item' | 'details'>) => string;
   ui: Ui;
   oops: Record<OopsId, string>;
+  /** the same few things for each dish */
+  dishes: Record<LevelId, Record<'name' | 'works' | 'broke' | 'friendBroke', string>>;
   /** what is seen when it goes wrong, never why */
   puzzles: Record<PuzzleId, string>;
 };

@@ -9,8 +9,9 @@ Being built for the Sarvam Year-End Hackathon, 25 to 29 December 2026, in the tr
 - **Level 1, by tapping.** English or Hindi, a live 3D kitchen, a card with a line of Python for each step, accidents, tasting, stars and the Oops album. It needs no key.
 - **Talking or typing to Nani**, in your own words, when the server has a Sarvam key. Hold the mic button while you speak, or tap it once to start and once to stop.
 - **Her voice**, in English and Hindi: every line she says is recorded with Sarvam's Bulbul.
-- **Fix my Nani:** five broken recipes to put right, and a link that dares a friend to fix yours. The link holds only the steps, never what a child said.
-- **Still being built:** more dishes.
+- **Fix my Nani:** five broken recipes for each dish, and a link that dares a friend to fix yours. The link holds only the steps, never what a child said.
+- **Two dishes.** Chai teaches order and exact amounts. Dal in the pressure cooker teaches loops: "wait until 3 whistles" is a real `while whistles < 3:`, and the count goes up on the screen as the cooker whistles. She never opens a cooker that is full of steam.
+- **Still being built:** a dish for if and else, and more languages.
 
 ## Try typing these
 

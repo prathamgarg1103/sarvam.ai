@@ -100,6 +100,8 @@ function doStep(k: Kitchen, s: Step): Result {
       return { act: on ? 'gas_on' : 'gas_off', line: on ? 'gas_on' : 'gas_off', after: { gas: on } };
     }
     case 'wait': return wait(k, s);
+    // the lid belongs to the pressure cooker, and never gets this far
+    default: return { act: 'puzzled', line: 'where_to' };
   }
 }
 

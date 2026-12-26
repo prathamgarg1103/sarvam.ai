@@ -27,7 +27,7 @@ export function NaniGame() {
   useEffect(() => {
     play.remember(load());
     // a friend's broken recipe comes after the #, which browsers never send to a server
-    const open = () => { const steps = fromLink(/^#fix=([\w.-]+)$/.exec(location.hash)?.[1] ?? ''); if (steps) play.friend(steps); };
+    const open = () => { const broken = fromLink(/^#fix=([\w.~-]+)$/.exec(location.hash)?.[1] ?? ''); if (broken) play.friend(broken); };
     open(); window.addEventListener('hashchange', open);
     const canvas = document.createElement('canvas'), calm = window.matchMedia('(prefers-reduced-motion: reduce)');
     let gone = false, close = () => {};
@@ -53,11 +53,12 @@ export function NaniGame() {
         {v.started ? <>
           <header className="top">
             <h1 className="name">nani.py</h1>
-            <div className="stars" role="img" aria-label={`${v.best} / 3 ${ui.stars}`}>{[1, 2, 3].map((n) => <Star key={n} on={n <= v.best} />)}</div>
+            <div className="stars" role="img" aria-label={`${v.best[v.game.level]} / 3 ${ui.stars}`}>{[1, 2, 3].map((n) => <Star key={n} on={n <= v.best[v.game.level]} />)}</div>
             <SegmentedControl label={ui.language} value={v.lang} size="sm" onChange={(l) => { if (isLang(l)) play.speak(l); }}>
               {LANGS.map((l) => <SegmentedControlItem key={l} value={l} label={NAMES[l]} />)}
             </SegmentedControl>
           </header>
+          {v.count !== null && <p className="tally"><code>whistles = <b key={v.count}>{v.count}</b></code></p>}
           <p className="says" aria-live="polite" data-quiet={!v.line}>{v.line && lines[v.line]}</p>
           <div className="paper">
             <Steps v={v} play={play} />
@@ -66,13 +67,13 @@ export function NaniGame() {
           </div>
           <nav className="bar" aria-label="nani.py">
             <Button label={ui.album} onClick={() => play.show('album')} icon={<Icon name="photos" />}><span className="count" key={found}>{found}/{ACCIDENTS}</span></Button>
-            <Button label={ui.puzzles} onClick={() => play.show('puzzles')} icon={<Icon name="wrench" />}><span className="count" key={v.solved.length}>{v.solved.length}/{PUZZLES.length}</span></Button>
+            <Button label={ui.kitchens} onClick={() => play.show('puzzles')} icon={<Icon name="wrench" />}><span className="count" key={v.solved.length}>{v.solved.length}/{PUZZLES.length}</span></Button>
             <Button label={ui.serve} variant="primary" onClick={() => { audio(); void play.serve(); }} icon={<Icon name="cup" />} />
           </nav>
         </> : (
           <div className="paper hello">
             <h1 className="name">nani.py</h1>
-            {LANGS.map((l) => <p key={l} lang={l}>{v.puzzle === 'friend' ? WORDS[l].ui.friendBroke : WORDS[l].ui.tagline}</p>)}
+            {LANGS.map((l) => <p key={l} lang={l}>{v.puzzle === 'friend' ? WORDS[l].dishes[v.game.level].friendBroke : WORDS[l].ui.tagline}</p>)}
             <div className="pick">{LANGS.map((l) => <Button key={l} label={NAMES[l]} variant="primary" size="lg" onClick={() => start(l)} />)}</div>
           </div>
         )}

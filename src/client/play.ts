@@ -6,7 +6,8 @@ import type { PuzzleId } from '../game/puzzles.ts';
 import { change, given, newGame, serve, startOver, undo } from '../game/session.ts';
 import type { Game } from '../game/session.ts';
 import type { OopsId } from '../game/types.ts';
-import { run } from '../game/world.ts';
+import { LEVELS } from '../levels/index.ts';
+import type { LevelId } from '../levels/index.ts';
 import type { Lang } from '../words/index.ts';
 import type { LineId } from '../words/lines.ts';
 import { Director } from './director.ts';
@@ -29,7 +30,10 @@ export type View = {
   puzzle: PuzzleId | 'friend' | null;
   solved: PuzzleId[];
   album: Album;
-  best: number;
+  /** the most stars for each dish */
+  best: Record<LevelId, number>;
+  /** how far she has counted in a loop */
+  count: number | null;
 };
 type Talker = Voice & { lang: Lang; prepare(lines: LineId[]): void };
 
@@ -44,7 +48,7 @@ const WORDS_ONLY: Kitchens = {
 };
 
 export class Play {
-  #view: View = { lang: 'en', started: false, game: newGame(), line: null, at: null, open: null, sheet: null, album: {}, best: 0, puzzle: null, solved: [] };
+  #view: View = { lang: 'en', started: false, game: newGame(), line: null, at: null, open: null, sheet: null, album: {}, best: { chai: 0, cooker: 0 }, count: null, puzzle: null, solved: [] };
   #watching = new Set<() => void>();
   #kitchen = WORDS_ONLY;
   #ready: Promise<void>; #arrive!: () => void;
@@ -56,22 +60,23 @@ export class Play {
     this.#director = new Director(
       { show: (k) => this.#kitchen.show(k), mood: (m, f) => this.#kitchen.mood(m, f), play: (e, o) => this.#kitchen.play(e, o), serve: (t, k, o) => this.#kitchen.serve(t, k, o) },
       voice,
-      { line: (line) => this.#set({ line }), step: (at) => this.#set({ at }), photo: (o, jpeg) => this.#found([o], jpeg) },
+      { line: (line) => this.#set({ line }), step: (at) => this.#set({ at, count: null }), count: (count) => this.#set({ count }), photo: (o, jpeg) => this.#found([o], jpeg) },
     );
   }
 
+  get #rules() { return LEVELS[this.#view.game.level]; }
   look = (): View => this.#view;
   watch = (f: () => void) => { this.#watching.add(f); return () => { this.#watching.delete(f); }; };
   #set(change: Partial<View>) { this.#view = { ...this.#view, ...change }; this.#watching.forEach((f) => f()); }
 
   remember({ lang, album, stars, solved }: Saved) { this.#set({ ...(lang && { lang }), album, best: stars, solved }); }
   /** The kitchen is ready, or never will be: enter() with nothing. */
-  enter(kitchen: Kitchens = WORDS_ONLY) { this.#kitchen = kitchen; kitchen.show(run(this.#view.game.steps).kitchen); this.#arrive(); }
+  enter(kitchen: Kitchens = WORDS_ONLY) { this.#kitchen = kitchen; kitchen.show(this.#rules.run(this.#view.game.steps).kitchen); this.#arrive(); }
 
   async start(lang: Lang) {
     this.#voice.lang = lang; this.#set({ lang, started: true }); this.#keep({ lang }); this.#voice.prepare(SOON);
     await this.#ready;
-    if (this.#view.puzzle) this.#hand(); else await this.#director.say('hello', 'goal');
+    if (this.#view.puzzle) this.#hand(); else await this.#director.say('hello', this.#rules.goal);
   }
   speak(lang: Lang) {
     if (lang === this.#view.lang) return;
@@ -83,13 +88,18 @@ export class Play {
   attend(mood: 'listen' | 'think' | 'idle') { this.#director.hush(); this.#kitchen.mood(mood); }
   say(line: LineId) { void this.#director.say(line); }
   /** Before the game starts: a friend's link was opened. */
-  friend(steps: NewStep[]) { this.#broken = steps; this.#set({ puzzle: 'friend', game: given(steps) }); if (this.#view.started) this.#hand(); }
-  open(id: PuzzleId) { this.#broken = PUZZLES.find((p) => p.id === id)!.steps; this.#set({ puzzle: id }); this.#hand(); }
+  friend({ level, steps }: { level: LevelId; steps: NewStep[] }) { this.#broken = steps; this.#set({ puzzle: 'friend', game: given(steps, level) }); if (this.#view.started) this.#hand(); }
+  open(id: PuzzleId) { const { steps, level } = PUZZLES.find((p) => p.id === id)!; this.#broken = steps; this.#set({ puzzle: id, game: newGame(level) }); this.#hand(); }
+  /** an empty kitchen for this dish */
+  cook(level: LevelId) {
+    this.#set({ puzzle: null, game: newGame(level), at: null, open: null, sheet: null });
+    void this.#director.act({ reset: true, events: [], from: 0, fresh: LEVELS[level].fresh() }, LEVELS[level].goal);
+  }
   /** back to her own kitchen */
   leave() { this.#set({ puzzle: null }); this.startOver(); }
   /** She takes the broken recipe, quickly does what it says, and leaves the rest to the child. */
   #hand() {
-    const game = given(this.#broken), { events } = whatToPlay([], game.steps);
+    const game = given(this.#broken, this.#view.game.level), { events } = whatToPlay([], game.steps, this.#rules);
     this.#set({ game, line: null, at: null, open: null, sheet: null });
     void this.#director.act({ reset: true, events, from: events.length }, this.#view.puzzle === 'friend' ? 'friend_broke' : 'fix_me');
   }
@@ -105,17 +115,17 @@ export class Play {
     this.#set({ open: null, sheet: null });
     if (game === old) return;
     this.#set({ game, line: null });
-    void this.#director.act(whatToPlay(old.steps, game.steps), first).then(() => this.#found(game.seen));
+    void this.#director.act({ ...whatToPlay(old.steps, game.steps, this.#rules), fresh: this.#rules.fresh() }, first).then(() => this.#found(game.seen));
   }
 
   async serve() {
     const { game, says } = serve(this.#view.game), t = game.tasted!;
     this.#set({ game, open: null, sheet: null });
-    const finished = await this.#director.serve(t, run(game.steps).kitchen, says);
+    const finished = await this.#director.serve(t, this.#rules.run(game.steps).kitchen, says);
     this.#found(game.seen);
     const { puzzle, solved } = this.#view;
-    if (puzzle && puzzle !== 'friend' && !solved.includes(puzzle) && isRight(game.steps)) { this.#set({ solved: [...solved, puzzle] }); this.#keep({ solved: [...solved, puzzle] }); }
-    if (!puzzle && game.stars > this.#view.best) { this.#set({ best: game.stars }); this.#keep({ stars: game.stars }); }
+    if (puzzle && puzzle !== 'friend' && !solved.includes(puzzle) && isRight(game.steps, game.level)) { this.#set({ solved: [...solved, puzzle] }); this.#keep({ solved: [...solved, puzzle] }); }
+    if (!puzzle && game.stars > this.#view.best[game.level]) { const best = { ...this.#view.best, [game.level]: game.stars }; this.#set({ best }); this.#keep({ stars: best }); }
     if (finished && t.works) this.#set({ sheet: 'won' });
   }
 

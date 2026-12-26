@@ -1,20 +1,19 @@
 import { useEffect, useRef } from 'react';
 import { Button } from '@astryxdesign/core/Button';
 import type { Play, View } from '../client/play.ts';
-import { answers, ideas } from '../game/chai.ts';
-import { toPython } from '../game/program.ts';
+import { LEVELS } from '../levels/index.ts';
+import type { Level } from '../levels/level.ts';
 import type { Step } from '../game/types.ts';
-import { run } from '../game/world.ts';
 import { WORDS } from '../words/index.ts';
 import { Icon } from './icons.tsx';
 import { Dare } from './puzzles.tsx';
 
 /** One line of Python, with what nobody said marked. */
-export const Python = ({ step }: { step: Step }) => <code className="python">{toPython(step).split('???').flatMap((part, i) => (i ? [<mark key={i}>???</mark>, part] : [part]))}</code>;
+export const Python = ({ step, level }: { step: Step; level: Level }) => <code className="python">{level.python(step).split('???').flatMap((part, i) => (i ? [<mark key={i}>???</mark>, part] : [part]))}</code>;
 
 export function Steps({ v, play }: { v: View; play: Play }) {
-  const { ui, card, answer } = WORDS[v.lang], { steps, tasted, before } = v.game, list = useRef<HTMLOListElement>(null);
-  const stuck = steps.findIndex((s) => s.id === run(steps).stoppedAt), at = v.open ?? v.at ?? (v.puzzle && !before ? steps[0] : steps.at(-1))?.id;
+  const { ui, card, answer } = WORDS[v.lang], { steps, tasted, before } = v.game, list = useRef<HTMLOListElement>(null), level = LEVELS[v.game.level];
+  const stuck = steps.findIndex((s) => s.id === level.run(steps).stoppedAt), at = v.open ?? v.at ?? (v.puzzle && !before ? steps[0] : steps.at(-1))?.id;
   useEffect(() => { list.current?.querySelector(`[data-id="${at}"]`)?.scrollIntoView({ block: 'nearest', behavior: 'smooth' }); }, [at, steps.length]);
   return (
     <section className="recipe" aria-labelledby="recipe">
@@ -32,12 +31,12 @@ export function Steps({ v, play }: { v: View; play: Play }) {
               <button type="button" className="line" aria-expanded={open} onClick={() => play.touch(s.id)}>
                 <span className="number" aria-hidden="true">{i + 1}</span>
                 <span className="text">{text}{gap && <> <strong>{gap}</strong></>}</span>
-                <Python step={s} />
+                <Python step={s} level={level} />
                 {(cause || lost) && <span className="note">{cause ? ui.lookHere : ui.notReached}</span>}
               </button>
               {open && (
                 <div className="fix">
-                  <div className="ways">{answers(s).map((a) => <Button key={toPython({ id: '', ...a })} label={answer(a)} size="sm" onClick={() => play.edit({ kind: 'change', id: s.id, step: a })} />)}</div>
+                  <div className="ways">{level.answers(s).map((a) => <Button key={level.python({ id: '', ...a })} label={answer(a)} size="sm" onClick={() => play.edit({ kind: 'change', id: s.id, step: a })} />)}</div>
                   <div className="moves">
                     <Button label={ui.moveUp} isIconOnly size="sm" isDisabled={i === 0} icon={<Icon name="up" size={20} />} onClick={() => play.edit({ kind: 'move', id: s.id, to: i - 1 })} />
                     <Button label={ui.moveDown} isIconOnly size="sm" isDisabled={i === steps.length - 1} icon={<Icon name="down" size={20} />} onClick={() => play.edit({ kind: 'move', id: s.id, to: i + 1 })} />
@@ -58,7 +57,7 @@ export function Ideas({ v, play }: { v: View; play: Play }) {
   return (
     <section className="ideas" aria-labelledby="ideas">
       <div className="ideas-top"><h2 id="ideas">{ui.ideas}</h2><Dare v={v} /></div>
-      <ul>{ideas(v.game.steps).map((i) => <li key={i.id}><button type="button" className="idea" onClick={() => play.edit({ kind: 'add', steps: [i.step] })}>{card({ id: '', ...i.step }).text}</button></li>)}</ul>
+      <ul>{LEVELS[v.game.level].ideas(v.game.steps).map((i) => <li key={i.id}><button type="button" className="idea" onClick={() => play.edit({ kind: 'add', steps: [i.step] })}>{card({ id: '', ...i.step }).text}</button></li>)}</ul>
     </section>
   );
 }

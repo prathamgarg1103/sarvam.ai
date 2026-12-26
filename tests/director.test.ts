@@ -8,7 +8,7 @@ import { only, pretend } from './pretend.ts';
 
 function props() {
   const { stage, voice, log, next } = pretend(), seen: string[] = [];
-  const director = new Director(stage, voice, { line: (l) => seen.push(l), step: (s) => seen.push(`at ${s ?? '-'}`), photo: (o) => seen.push(`photo ${o}`) });
+  const director = new Director(stage, voice, { line: (l) => seen.push(l), step: (s) => seen.push(`at ${s ?? '-'}`), count: (n) => seen.push(`count ${n}`), photo: (o) => seen.push(`photo ${o}`) });
   return { log, seen, director, next };
 }
 

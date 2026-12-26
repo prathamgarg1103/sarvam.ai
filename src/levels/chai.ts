@@ -1,7 +1,7 @@
 // Level 1: one hot cup of chai. Teaches order, and saying exactly how much.
 import { answers, cleanStep, ideas, LISTEN_FOR, MOST } from '../game/chai.ts';
 import { toPython } from '../game/program.ts';
-import { hint, run, taste } from '../game/world.ts';
+import { hint, newKitchen, run, taste } from '../game/world.ts';
 import type { Level } from './level.ts';
 
 const into = { type: 'choice', choices: { pan: 'into the pan', cup: 'into the cup' } } as const;
@@ -9,6 +9,7 @@ const count = (name: keyof typeof MOST, means: string) => ({ type: 'number', mos
 
 export const chai: Level = {
   id: 'chai',
+  goal: 'goal',
   vocabulary: {
     actions: {
       put: {
@@ -41,5 +42,5 @@ export const chai: Level = {
     ],
     listenFor: LISTEN_FOR,
   },
-  clean: cleanStep, run, taste, hint, ideas, answers, python: toPython,
+  clean: cleanStep, run, taste, hint, ideas, answers, python: toPython, fresh: newKitchen,
 };
