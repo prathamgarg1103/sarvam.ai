@@ -55,8 +55,8 @@ npm run build && npm start
 | Job | Sarvam product | Code |
 |---|---|---|
 | Hear the child | Saaras v4 | [`src/server/sarvam.ts`](src/server/sarvam.ts), used by the [mic button](src/ui/tell.tsx) and its [recorder](src/client/ears.ts) |
-| Turn words into steps | Sarvam 105B | [`src/server/understand.ts`](src/server/understand.ts), used by the [typing box](src/ui/tell.tsx) |
-| Sort each sentence and double-check details | Sarvam Prism | [`src/server/understand.ts`](src/server/understand.ts), used by the [typing box](src/ui/tell.tsx) |
+| Turn words into steps | Sarvam 105B, through Token Factory's chat completions (`/v2/chat/completions`) | [`src/server/understand.ts`](src/server/understand.ts), used by the [typing box](src/ui/tell.tsx) |
+| Sort each sentence and double-check details | Sarvam Prism, through Token Factory's Decisions API (`/v2/systemone`) | [`src/server/understand.ts`](src/server/understand.ts), used by the [typing box](src/ui/tell.tsx) |
 | Read a photographed recipe | Document AI | [`src/server/recipe.ts`](src/server/recipe.ts), used by the [family recipe screen](src/ui/family.tsx) |
 | Tidy up a recipe told out loud, with its ums and changes of mind | Dictate | the same two files |
 | Show a page in the child's language | Sarvam Translate | [`src/server/recipe.ts`](src/server/recipe.ts), while the game runs |
