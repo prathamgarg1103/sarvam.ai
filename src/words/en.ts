@@ -51,6 +51,8 @@ export const en: Words = {
     yourProgram: 'You wrote this program', yourProgramWhy: 'Every line is something you told Nani, written in Python.', keepPlaying: 'Keep playing',
     talk: 'Hold and talk', listening: 'I am listening', letGo: 'Let go when you have said it', tapAgain: 'Tap again when you have said it', talkOrType: 'Hold and talk, or type', thinking: 'Thinking', cancel: 'Cancel',
     type: 'Type instead', typeHere: 'Type what Nani should do', send: 'Tell Nani', noMic: 'The mic is blocked here. Type instead, or open this page in Chrome or Safari.',
+    puzzles: 'Fix my Nani', puzzlesWhy: 'Each of these recipes is broken. Find out why, and fix it.', nextPuzzle: 'Next broken recipe', ownKitchen: 'My own recipe',
+    dare: 'Dare a friend to fix this', dareText: "I broke Nani's chai. Can you fix it?", copied: 'Link copied. Send it to a friend.', friendBroke: "A friend broke Nani's chai. Can you fix it?",
     yes: 'Yes', no: 'No', youSaid: 'You said', tryAgain: 'Try again',
     micTitle: 'Is a grown-up here?', micWhy: 'The mic sends what your child says to Sarvam AI, which turns it into words. This game never saves the voice or the words.', micOk: 'I am the grown-up. Turn on the mic', micNo: 'Play without the mic',
     dangerTitle: 'Tell a grown-up now', childline: 'Childline 1098', emergency: 'Emergency 112', backToGame: 'Everything is fine. Back to the game', madeWith: 'Hearing, understanding and voice by Sarvam AI',
@@ -72,6 +74,8 @@ export const en: Words = {
     which_step: 'Change which step? Tap it for me.',
     goes_first: 'I was still waiting, so that goes before the wait. Again, from the top!',
     start_over: 'Clean kitchen! What do I do first?',
+    fix_me: 'Somebody gave me this recipe, and something in it is wrong. Can you find it and fix it?',
+    friend_broke: 'Arre! Your friend broke my recipe. Can you find what is wrong and fix it?',
     fixed: 'Fixed. Let me do it all again, from the top.',
 
     pan_on_stove: 'Pan on the stove.',
@@ -143,6 +147,7 @@ export const en: Words = {
     hint_on_head: 'Tell me where. On the stove? On the table?',
     hint_done: "I think it's ready. Tap Serve!",
   },
+  puzzles: { foam: 'Foam all over the kitchen', stove: 'Milk on the stove', asleep: 'Nani fell asleep', packet: 'The whole packet', crunchy: 'Crunchy chai, no cup' },
   oops: {
     no_pan: 'Milk on the stove', cold_milk: 'Waiting for cold milk', too_early: 'Lukewarm chai', endless_wait: 'Asleep standing up', gas_left_on: 'Foam everywhere',
     no_cup: 'Chai on the table', just_milk: 'Chai with no chai', no_amount: 'The whole packet', chewy: 'Crunchy chai', on_head: 'A pan for a hat',

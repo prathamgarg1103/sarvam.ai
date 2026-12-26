@@ -1,6 +1,6 @@
 // One round of the game: the recipe so far, the accidents seen, and what Nani says when she tastes it.
 import { applyEdit, hasGaps, stars } from './program.ts';
-import type { Edit } from './program.ts';
+import type { Edit, NewStep } from './program.ts';
 import type { OopsId, Step, Tasting } from './types.ts';
 import { hint, run, taste } from './world.ts';
 import type { LineId } from '../words/lines.ts';
@@ -18,6 +18,11 @@ export type Game = {
 };
 
 export const newGame = (): Game => ({ steps: [], seen: [], tasted: null, stars: 0, failed: null, before: null });
+/** A recipe somebody else broke. Its accident counts as caused, so fixing it earns the third star. */
+export function given(steps: NewStep[]): Game {
+  const mine = steps.map((s, i) => ({ id: `s${i + 1}`, ...s }));
+  return { ...newGame(), steps: mine, seen: add(run(mine).oops, [taste(mine).oops]) };
+}
 const add = (seen: OopsId[], more: (OopsId | undefined)[]) => [...new Set([...seen, ...more.filter((o) => o !== undefined)])];
 
 /** Returns the same game when the edit changes nothing. */

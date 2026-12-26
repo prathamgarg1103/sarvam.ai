@@ -73,7 +73,7 @@ describe('playing', () => {
     assert.equal(play.look().sheet, null);
   });
   test('the best score never goes down', async () => {
-    const { play, next } = await started(); play.remember({ lang: 'en', album: {}, stars: 3, mic: false });
+    const { play, next } = await started(); play.remember({ lang: 'en', album: {}, stars: 3, mic: false, solved: [] });
     play.edit(add(pan(), milk(), tea(), gasOn(), untilBoiling(), gasOff(), cup(), strain())); await next(8);
     void play.serve(); await next(2); assert.equal(play.look().best, 3);
   });

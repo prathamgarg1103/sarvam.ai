@@ -7,13 +7,14 @@ import type { Step } from '../game/types.ts';
 import { run } from '../game/world.ts';
 import { WORDS } from '../words/index.ts';
 import { Icon } from './icons.tsx';
+import { Dare } from './puzzles.tsx';
 
 /** One line of Python, with what nobody said marked. */
 export const Python = ({ step }: { step: Step }) => <code className="python">{toPython(step).split('???').flatMap((part, i) => (i ? [<mark key={i}>???</mark>, part] : [part]))}</code>;
 
 export function Steps({ v, play }: { v: View; play: Play }) {
   const { ui, card, answer } = WORDS[v.lang], { steps, tasted, before } = v.game, list = useRef<HTMLOListElement>(null);
-  const stuck = steps.findIndex((s) => s.id === run(steps).stoppedAt), at = v.open ?? v.at ?? steps.at(-1)?.id;
+  const stuck = steps.findIndex((s) => s.id === run(steps).stoppedAt), at = v.open ?? v.at ?? (v.puzzle && !before ? steps[0] : steps.at(-1))?.id;
   useEffect(() => { list.current?.querySelector(`[data-id="${at}"]`)?.scrollIntoView({ block: 'nearest', behavior: 'smooth' }); }, [at, steps.length]);
   return (
     <section className="recipe" aria-labelledby="recipe">
@@ -56,7 +57,7 @@ export function Ideas({ v, play }: { v: View; play: Play }) {
   const { ui, card } = WORDS[v.lang];
   return (
     <section className="ideas" aria-labelledby="ideas">
-      <h2 id="ideas">{ui.ideas}</h2>
+      <div className="ideas-top"><h2 id="ideas">{ui.ideas}</h2><Dare v={v} /></div>
       <ul>{ideas(v.game.steps).map((i) => <li key={i.id}><button type="button" className="idea" onClick={() => play.edit({ kind: 'add', steps: [i.step] })}>{card({ id: '', ...i.step }).text}</button></li>)}</ul>
     </section>
   );
