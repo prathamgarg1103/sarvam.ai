@@ -58,6 +58,9 @@ export const en: Words = {
     type: 'Type instead', typeHere: 'Type what Nani should do', send: 'Tell Nani', noMic: 'The mic is blocked here. Type instead, or open this page in Chrome or Safari.',
     puzzles: 'Fix my Nani', puzzlesWhy: 'Each of these recipes is broken. Find out why, and fix it.', nextPuzzle: 'Next broken recipe', ownKitchen: 'My own recipe',
     dare: 'Dare a friend to fix this', copied: 'Link copied. Send it to a friend.', kitchens: 'What shall we cook?',
+    family: "My own Nani's recipe", familyWhy: 'Ask your grandmother how she makes it. Then see what happens when somebody does exactly what she said.',
+    familyVoice: 'Record her telling it', familyStop: 'She has finished', familyPhoto: 'Photo of her recipe', writtenIn: 'Written in', reading: 'Nani is reading it', familyRead: 'This is what it says', familySkipped: 'I left out what I do not know yet.', familyCook: 'Nani, cook it!',
+    familyNone: 'I found no recipe in that. Try once more?', familyTrouble: 'I cannot read right now. Try again in a little while.', familyNote: 'Photograph only the page, never a face. Sarvam AI reads the photo and keeps it for up to 45 days. This game does not save it.', familyOk: 'I am the grown-up. Go on',
     yes: 'Yes', no: 'No', youSaid: 'You said', tryAgain: 'Try again',
     micTitle: 'Is a grown-up here?', micWhy: 'The mic sends what your child says to Sarvam AI, which turns it into words. This game never saves the voice or the words.', micOk: 'I am the grown-up. Turn on the mic', micNo: 'Play without the mic',
     dangerTitle: 'Tell a grown-up now', childline: 'Childline 1098', emergency: 'Emergency 112', backToGame: 'Everything is fine. Back to the game', madeWith: 'Hearing, understanding and voice by Sarvam AI',
@@ -81,6 +84,7 @@ export const en: Words = {
     start_over: 'Clean kitchen! What do I do first?',
     fix_me: 'Somebody gave me this recipe, and something in it is wrong. Can you find it and fix it?',
     friend_broke: 'Arre! Your friend broke my recipe. Can you find what is wrong and fix it?',
+    family_recipe: 'So this is how your own Nani makes it! I will do exactly what it says. If it does not say how much, go and ask her!',
     fixed: 'Fixed. Let me do it all again, from the top.',
 
     pan_on_stove: 'Pan on the stove.',

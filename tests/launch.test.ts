@@ -52,7 +52,8 @@ test('the game can be put on a phone home screen', () => {
 test('parents are told where the voice goes, and whom to call', () => {
   const page = read('app/grown-ups/page.tsx');
   for (const must of ['Sarvam AI', 'does not save the voice or the words', 'grown-up', 'tel:1098', 'tel:112']) assert.ok(page.includes(must), must);
-  assert.doesNotMatch(page, /delet|retention|\bdays?\b/i); // nothing about how long Sarvam keeps data
+  // the only promise about time is the one Sarvam publishes for pages: docs.sarvam.ai/doc-ai/resources/data-retention
+  assert.deepEqual(page.match(/[^.]*(?:delet|retention|\bdays?\b)[^.]*\./gi)?.map((s) => s.trim()), ['It keeps photos for up to 45 days, and we cannot remove them sooner.']);
 });
 
 test('every file the README links to is there', () => {

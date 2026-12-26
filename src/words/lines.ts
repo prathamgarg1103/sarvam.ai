@@ -2,7 +2,7 @@
 export const LINES = [
   // talking to the child
   'hello', 'goal', 'safety', 'didnt_hear', 'say_again', 'dont_know', 'chatter', 'rude', 'unsafe', 'danger',
-  'resting', 'no_net', 'ask_sure', 'which_step', 'goes_first', 'start_over', 'fixed', 'fix_me', 'friend_broke',
+  'resting', 'no_net', 'ask_sure', 'which_step', 'goes_first', 'start_over', 'fixed', 'fix_me', 'friend_broke', 'family_recipe',
   // doing a step
   'pan_on_stove', 'pan_on_table', 'cup_on_table', 'strainer_on_cup', 'put_down', 'where_to', 'no_cup_yet',
   'poured', 'added', 'stirred', 'stir_air', 'gas_on', 'gas_off', 'gas_same', 'boiled', 'already_boiled',

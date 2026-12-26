@@ -25,9 +25,9 @@ export type View = {
   at: string | null;
   /** the card that is open for fixing */
   open: string | null;
-  sheet: 'album' | 'won' | 'puzzles' | null;
+  sheet: 'album' | 'won' | 'puzzles' | 'family' | null;
   /** the broken recipe being fixed, or null in her own kitchen */
-  puzzle: PuzzleId | 'friend' | null;
+  puzzle: PuzzleId | 'friend' | 'family' | null;
   solved: PuzzleId[];
   album: Album;
   /** the most stars for each dish */
@@ -95,13 +95,16 @@ export class Play {
     this.#set({ puzzle: null, game: newGame(level), at: null, open: null, sheet: null });
     void this.#director.act({ reset: true, events: [], from: 0, fresh: LEVELS[level].fresh() }, LEVELS[level].goal);
   }
+  /** Somebody's own recipe. She does it live, so that every "a little" gets its accident. */
+  family({ level, steps }: { level: LevelId; steps: NewStep[] }) { this.#broken = steps; this.#set({ puzzle: 'family', game: newGame(level) }); this.#hand(); }
   /** back to her own kitchen */
   leave() { this.#set({ puzzle: null }); this.startOver(); }
   /** She takes the broken recipe, quickly does what it says, and leaves the rest to the child. */
   #hand() {
     const game = given(this.#broken, this.#view.game.level), { events } = whatToPlay([], game.steps, this.#rules);
     this.#set({ game, line: null, at: null, open: null, sheet: null });
-    void this.#director.act({ reset: true, events, from: events.length }, this.#view.puzzle === 'friend' ? 'friend_broke' : 'fix_me');
+    const { puzzle } = this.#view, family = puzzle === 'family';
+    void this.#director.act({ reset: true, events, from: family ? 0 : events.length, fresh: this.#rules.fresh() }, family ? 'family_recipe' : puzzle === 'friend' ? 'friend_broke' : 'fix_me').then(() => { if (family) this.#found(game.seen); });
   }
 
   touch(id: string) { this.#set({ open: this.#view.open === id ? null : id }); }
@@ -124,7 +127,7 @@ export class Play {
     const finished = await this.#director.serve(t, this.#rules.run(game.steps).kitchen, says);
     this.#found(game.seen);
     const { puzzle, solved } = this.#view;
-    if (puzzle && puzzle !== 'friend' && !solved.includes(puzzle) && isRight(game.steps, game.level)) { this.#set({ solved: [...solved, puzzle] }); this.#keep({ solved: [...solved, puzzle] }); }
+    if (puzzle && puzzle !== 'friend' && puzzle !== 'family' && !solved.includes(puzzle) && isRight(game.steps, game.level)) { this.#set({ solved: [...solved, puzzle] }); this.#keep({ solved: [...solved, puzzle] }); }
     if (!puzzle && game.stars > this.#view.best[game.level]) { const best = { ...this.#view.best, [game.level]: game.stars }; this.#set({ best }); this.#keep({ stars: best }); }
     if (finished && t.works) this.#set({ sheet: 'won' });
   }

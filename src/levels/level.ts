@@ -26,6 +26,7 @@ export type Vocabulary = {
   listenFor: { en: string[]; hi: string[] };
 };
 
+export type { LevelId } from './index.ts';
 export type Level = {
   id: string;
   /** what Nani asks for */

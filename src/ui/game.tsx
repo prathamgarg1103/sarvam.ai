@@ -12,6 +12,7 @@ import { fetchWords, isDraft, isLang, LANGS, NAMES, WORDS } from '../words/index
 import type { Lang } from '../words/index.ts';
 import { Icon, Star } from './icons.tsx';
 import { Album, Won } from './sheets.tsx';
+import { Family } from './family.tsx';
 import { Puzzles } from './puzzles.tsx';
 import { Ideas, Steps } from './steps.tsx';
 import { Tell } from './tell.tsx';
@@ -81,6 +82,7 @@ export function NaniGame() {
         <Won v={v} play={play} />
         <Album v={v} play={play} />
         <Puzzles v={v} play={play} />
+        <Family v={v} play={play} />
       </main>
     </Theme>
   );

@@ -25,6 +25,7 @@ export const cooker: Level = {
       'Any sentence with a number of whistles is wait with that number of whistles, also when it says "until the whistles have blown". It is never about steam.',
       '"wait for the whistles", "seeti aane do" and "सीटी आने दो" with no number are wait with nothing else.',
       '"gas off after 3 whistles" and "teen seeti ke baad gas band karo" are two steps: wait with whistles 3, then gas off.',
+      '"open it when the steam has gone" and "bhaap nikal jaaye tab kholo" are two steps: wait until nosteam, then open the lid.',
       '"make dal" and "dal banao" are not one step. She does not know how to make dal, so the intent is unknown.',
     ],
     listenFor: {

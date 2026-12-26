@@ -25,6 +25,9 @@ export default function GrownUps() {
       <p>The microphone is for talking to Nani, and a grown-up turns it on. The clip goes to Sarvam AI, which turns it into words. This game does not save the voice or the words.</p>
       <p>Your child can also play by tapping, without the microphone.</p>
 
+      <h2>Your own family&rsquo;s recipe</h2>
+      <p>Together you can photograph a recipe, or record a grandparent telling it. Sarvam AI reads the photo or the voice. It keeps photos for up to 45 days, and we cannot remove them sooner. This game saves neither. Please photograph only the page, never a person.</p>
+
       <h2>A real stove needs a grown-up</h2>
       <p>Nani&rsquo;s kitchen is pretend. Cook at a real stove only when a grown-up is with your child.</p>
 

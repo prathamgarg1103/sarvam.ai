@@ -19,27 +19,27 @@ const BODY = MOST.clipBytes + 100_000;
 /** Can Nani listen? */
 export const ready = (key: string | undefined) => new Response(null, { status: key?.trim() ? 204 : 503 });
 
-function ourPage({ headers, url }: Request): boolean {
+export function ourPage({ headers, url }: Request): boolean {
   const site = headers.get('sec-fetch-site'), origin = headers.get('origin');
   if (site) return site === 'same-origin';
   return !origin || (URL.canParse(origin) && new URL(origin).host === (headers.get('host') ?? new URL(url).host));
 }
 
 /** the form, unless it is too big or no form at all */
-async function readForm(request: Request): Promise<FormData | null> {
+export async function readForm(request: Request, most = BODY): Promise<FormData | null> {
   const parts: Uint8Array<ArrayBuffer>[] = [];
   let size = 0;
-  if (!request.body || Number(request.headers.get('content-length')) > BODY) return null;
+  if (!request.body || Number(request.headers.get('content-length')) > most) return null;
   const reader = request.body.getReader();
   for (let r = await reader.read(); !r.done; r = await reader.read()) {
     size += r.value.length;
-    if (size > BODY) { await reader.cancel(); return null; }
+    if (size > most) { await reader.cancel(); return null; }
     parts.push(r.value);
   }
   return new Response(new Blob(parts), { headers: { 'content-type': request.headers.get('content-type') ?? '' } }).formData();
 }
 
-async function looksLikeAudio(clip: Blob): Promise<boolean> {
+export async function looksLikeAudio(clip: Blob): Promise<boolean> {
   if (!clip.type.startsWith('audio/') || clip.size > MOST.clipBytes) return false;
   const b = new Uint8Array(await clip.slice(0, 12).arrayBuffer()), text = String.fromCharCode(...b);
   return text.startsWith('\x1aE\xdf\xa3') || text.slice(4, 8) === 'ftyp' || /^(RIFF|OggS|ID3)/.test(text) || (b[0] === 0xff && b[1]! >= 0xe0);
@@ -79,19 +79,27 @@ async function* answer({ level, lang, steps, text, clip }: Turn, sarvam: Sarvam)
 }
 async function* rest(): AsyncGenerator<TurnLine> { yield { say: 'resting' }; }
 
+/** Who is asking, by a random number that lasts a day. */
+export function visitorOf(request: Request): { visitor: string; address: string; headers: Headers } {
+  const known = new RegExp(`(?:^|; *)${COOKIE}=([0-9a-f-]{36})(?:;|$)`).exec(request.headers.get('cookie') ?? '')?.[1], visitor = known ?? randomUUID();
+  // the host puts the address in these headers
+  const address = request.headers.get('x-real-ip') ?? request.headers.get('x-forwarded-for')?.split(',')[0]?.trim() ?? '', headers = new Headers();
+  if (!known) headers.set('set-cookie', `${COOKIE}=${visitor}; Max-Age=86400; Path=/api; HttpOnly; Secure; SameSite=Strict`);
+  return { visitor, address, headers };
+}
+/** One line of JSON for each thing, as soon as it is known. */
+export function stream(lines: AsyncGenerator<object>, headers: Headers): Response {
+  const encoder = new TextEncoder();
+  headers.set('content-type', 'application/x-ndjson; charset=utf-8'); headers.set('cache-control', 'no-store, no-transform');
+  return new Response(new ReadableStream<Uint8Array>({ async pull(out) { const { value, done } = await lines.next(); if (done) out.close(); else out.enqueue(encoder.encode(`${JSON.stringify(value)}\n`)); } }), { headers });
+}
+
 export async function turn(request: Request, { sarvam, limits, now }: { sarvam: Sarvam; limits: Limits; now: () => number }): Promise<Response> {
   if (!ourPage(request)) return new Response(null, { status: 403 });
   const asked = await read(request).catch(() => null);
   if (!asked) return new Response(null, { status: 400 });
 
-  const known = new RegExp(`(?:^|; *)${COOKIE}=([0-9a-f-]{36})(?:;|$)`).exec(request.headers.get('cookie') ?? '')?.[1], visitor = known ?? randomUUID();
-  // the host puts the address in these headers
-  const address = request.headers.get('x-real-ip') ?? request.headers.get('x-forwarded-for')?.split(',')[0]?.trim() ?? '';
-  const lines = limits.take(visitor, address, now()) ? answer(asked, sarvam) : rest(), encoder = new TextEncoder();
-  const body = new ReadableStream<Uint8Array>({
-    async pull(out) { const { value, done } = await lines.next(); if (done) out.close(); else out.enqueue(encoder.encode(`${JSON.stringify(value)}\n`)); },
-  });
-  const headers = new Headers({ 'content-type': 'application/x-ndjson; charset=utf-8', 'cache-control': 'no-store, no-transform' });
-  if (!known) headers.set('set-cookie', `${COOKIE}=${visitor}; Max-Age=86400; Path=/api/turn; HttpOnly; Secure; SameSite=Strict`);
-  return new Response(body, { headers });
+  const { visitor, address, headers } = visitorOf(request);
+  return stream(limits.take(visitor, address, now()) ? answer(asked, sarvam) : rest(), headers);
 }
+

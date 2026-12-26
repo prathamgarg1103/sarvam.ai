@@ -20,6 +20,7 @@ export function Puzzles({ v, play }: { v: View; play: Play }) {
         {(Object.keys(LEVELS) as LevelId[]).map((l) => <SegmentedControlItem key={l} value={l} label={dishes[l].name} />)}
       </SegmentedControl>
       <div className="choices stacked"><Button label={ui.ownKitchen} variant="primary" onClick={() => { setPicked(null); play.cook(level); }} /></div>
+      <div className="choices stacked"><Button label={ui.family} icon={<Icon name="mic" />} onClick={() => { setPicked(null); play.show('family'); }} /></div>
       <h3 className="broken">{ui.puzzles}</h3><p className="small">{ui.puzzlesWhy}</p>
       <ol className="puzzles">
         {PUZZLES.filter((p) => p.level === level).map(({ id }, i) => {

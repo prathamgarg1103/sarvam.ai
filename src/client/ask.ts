@@ -3,6 +3,7 @@ import type { Step } from '../game/types.ts';
 import type { LevelId } from '../levels/index.ts';
 import type { TurnLine } from '../talk.ts';
 import type { Lang } from '../words/index.ts';
+import { readLines } from './lines.ts';
 
 /** Is there a Sarvam key on the server? */
 export const canListen = (send: typeof fetch = fetch): Promise<boolean> => send('/api/turn').then((r) => r.status === 204, () => false);
@@ -16,13 +17,7 @@ export async function* askNani({ level = 'chai', lang, steps, said }: { level?: 
   try {
     const r = await send('/api/turn', { method: 'POST', body: form, signal: AbortSignal.timeout(45_000) });
     if (!r.ok || !r.body) { yield { say: 'say_again' }; return; }
-    const reader = r.body.getReader(), letters = new TextDecoder();
-    let rest = '';
-    for (let part = await reader.read(); !part.done; part = await reader.read()) {
-      const lines = (rest + letters.decode(part.value, { stream: true })).split('\n');
-      rest = lines.pop()!;
-      for (const l of lines) if (l) { const line = JSON.parse(l) as TurnLine; replied ||= !('heard' in line); yield line; }
-    }
+    for await (const line of readLines<TurnLine>(r)) { replied ||= !('heard' in line); yield line; }
   } catch { /* the line below covers it */ }
   if (!replied) yield { say: 'no_net' };
 }

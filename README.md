@@ -12,6 +12,7 @@ Being built for the Sarvam Year-End Hackathon, 25 to 29 December 2026, in the tr
 - **Talking or typing to Nani**, in your own words, when the server has a Sarvam key. Hold the mic button while you speak, or tap it once to start and once to stop.
 - **Her voice**, in English and Hindi: every line she says is recorded with Sarvam's Bulbul.
 - **Fix my Nani:** five broken recipes for each dish, and a link that dares a friend to fix yours. The link holds only the steps, never what a child said.
+- **Your own Nani's recipe.** Photograph the page, or let her tell it, and our Nani does exactly what it says. Where the real recipe says "a little sugar" the code says `spoons=???`, she puts in the whole jar, and the child has to go and ask how much. A page can be in 14 languages, and is shown in the one the child plays in. Tried so far on computer-made pages and a test voice, not yet on a real grandmother's handwriting.
 - **Eleven languages** to read, hear and speak: English, Hindi, Bengali, Marathi, Telugu, Tamil, Gujarati, Kannada, Malayalam, Punjabi and Odia. The last nine are drafts that no native speaker has checked yet.
 - **Two dishes.** Chai teaches order and exact amounts. Dal in the pressure cooker teaches loops: "wait until 3 whistles" is a real `while whistles < 3:`, and the count goes up on the screen as the cooker whistles. She never opens a cooker that is full of steam.
 - **Still being built:** a dish for if and else, and a person to check each drafted language.
@@ -56,6 +57,9 @@ npm run build && npm start
 | Hear the child | Saaras v4 | [`src/server/sarvam.ts`](src/server/sarvam.ts), used by the [mic button](src/ui/tell.tsx) and its [recorder](src/client/ears.ts) |
 | Turn words into steps | Sarvam 105B | [`src/server/understand.ts`](src/server/understand.ts), used by the [typing box](src/ui/tell.tsx) |
 | Sort each sentence and double-check details | Sarvam Prism | [`src/server/understand.ts`](src/server/understand.ts), used by the [typing box](src/ui/tell.tsx) |
+| Read a photographed recipe | Document AI | [`src/server/recipe.ts`](src/server/recipe.ts), used by the [family recipe screen](src/ui/family.tsx) |
+| Tidy up a recipe told out loud, with its ums and changes of mind | Dictate | the same two files |
+| Show a page in the child's language | Sarvam Translate | [`src/server/recipe.ts`](src/server/recipe.ts), while the game runs |
 | Nani's voice | Bulbul v4 Flash | recorded ahead with [`scripts/make-voices.ts`](scripts/make-voices.ts), played by [`src/client/speech.ts`](src/client/speech.ts). Saaras listens back to find bad recordings |
 | Nine more languages | Sarvam Translate and Sarvam 105B | [`scripts/make-language.ts`](scripts/make-language.ts) translates every text, and 105B checks each one against the Hindi written by hand. Bulbul speaks them through [`/api/voice`](src/server/voice.ts) |
 
@@ -63,7 +67,7 @@ No other company's AI runs in the game or makes its voices or translations. The 
 
 ## Children and privacy
 
-No login and no ads. The stars, the accident photos and the language stay on the phone. What is said or typed goes to Sarvam AI to be turned into steps, and the game saves neither the voice nor the words. A grown-up turns the microphone on. The page for parents is at [`/grown-ups`](app/grown-ups/page.tsx).
+No login and no ads. The stars, the accident photos and the language stay on the phone. What is said or typed goes to Sarvam AI to be turned into steps, and the game saves neither the voice nor the words. A grown-up turns the microphone on, and says yes before the first photo of a recipe: Sarvam's Document AI keeps photos for up to [45 days](https://docs.sarvam.ai/doc-ai/resources/data-retention). The page for parents is at [`/grown-ups`](app/grown-ups/page.tsx).
 
 ## What existed before the hackathon
 

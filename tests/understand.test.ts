@@ -20,7 +20,7 @@ function pretend({ writes, kind = { step: 1 }, sure = 1 }: Script): Sarvam & { a
     asked,
     async hear() { throw new Error('not used here'); },
     async write(_, user) { asked.push(user); const next = queue.length > 1 ? queue.shift() : queue[0]; if (next instanceof Error) throw next; return next; },
-    async speak() { throw new Error('not used here'); },
+    async speak() { throw new Error('not used here'); }, async dictate() { throw new Error('not used here'); }, async readPage() { throw new Error('not used here'); }, async translate() { throw new Error('not used here'); },
     async decide(_, questions) {
       return Object.fromEntries(Object.entries(questions).map(([id, q]) => [id, q.type === 'choice' ? { choice: Object.entries(kind).sort((a, b) => b[1]! - a[1]!)[0]![0], probabilities: kind } : { noul: sure }])) as Answers;
     },
