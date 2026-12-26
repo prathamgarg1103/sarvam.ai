@@ -67,6 +67,14 @@ function chosen(value: unknown, quote: unknown, d: DetailSpec): unknown {
   return named.length === 1 ? named[0] : value;
 }
 
+/** Water is poured and dal is added, but nobody says it that strictly. The thing decides which of the two it is. */
+function actionFor(actions: Record<string, ActionSpec>, action: string, item: unknown): string {
+  const counts = (a: ActionSpec | undefined) => Object.values(a?.details ?? {}).some((d) => d.type === 'number'), has = (a: ActionSpec | undefined) => !!a?.items && Object.hasOwn(a.items, String(item));
+  const mine = Object.hasOwn(actions, action) ? actions[action] : undefined;
+  if (!mine?.items || has(mine) || !counts(mine)) return action;
+  return Object.entries(actions).find(([, a]) => has(a) && counts(a))?.[0] ?? action;
+}
+
 function rules({ vocabulary: { actions, sayings } }: Level): string {
   const list = Object.entries(actions).map(([id, a]) => [`- ${id}: ${a.means}`,
     ...Object.entries(a.items ?? {}).map(([i, means]) => `    item ${i}: ${means}`),
@@ -185,7 +193,7 @@ export async function understand(sarvam: Sarvam, { level, heard, lang, steps }: 
   const done: NewStep[] = [], fresh: NewStep[] = [];
   for (const raw of answer.steps) {
     const old = changing && target!.action === (raw.action ?? target!.action) ? target : undefined;
-    const action = String(raw.action ?? old?.action), item = raw.item ?? old?.item, spec = Object.hasOwn(actions, action) ? actions[action]! : null;
+    const item = raw.item ?? old?.item, action = actionFor(actions, String(raw.action ?? old?.action), item), spec = Object.hasOwn(actions, action) ? actions[action]! : null;
     if (!spec || (spec.items && item != null && !Object.hasOwn(spec.items, String(item)))) return { say: 'dont_know' };
     const now = stated({ ...raw, item }, spec, heard), alone = level.clean({ action, item, ...now });
     const step = old ? keep(level, old, { action, item, ...now }, alone, spec) : alone;

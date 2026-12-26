@@ -195,3 +195,9 @@ test('when the quote names a place, that is the place, whatever the AI picked', 
   assert.equal(await put('कुकर गैस पर रखो।', 'गैस पर', 'table'), 'stove'); assert.equal(await put('cooker chulhe par rakho', 'chulhe par', 'table'), 'stove');
   assert.equal(await put('कुकर मेज़ पर रखो', 'मेज़ पर', 'stove'), 'table'); assert.equal(await put('put it over there', 'over there', 'table'), 'table');
 });
+
+test('water can be "added" and dal can be "poured": the thing decides', async () => {
+  const r = await understand(pretend({ writes: { intent: 'add', steps: [{ action: 'pour', item: 'dal', cups: { value: 1, words: 'one cup' } }, { action: 'add', item: 'water', cups: { value: 3, words: 'three cups' } }] } }), { level: LEVELS.cooker, heard: 'one cup of dal and three cups of water', lang: 'en', steps: [] });
+  assert.deepEqual('edit' in r && r.edit.kind === 'add' && r.edit.steps.map((s) => [s.action, s.item, s.details.cups?.value]), [['add', 'dal', 1], ['pour', 'water', 3]]);
+  assert.deepEqual(await ask('add the pan', { writes: { intent: 'add', steps: [{ action: 'add', item: 'pan' }] } }), { say: 'dont_know' });
+});
