@@ -28,6 +28,9 @@ export type View = {
 };
 type Talker = Voice & { lang: Lang; prepare(lines: LineId[]): void };
 
+/** what she says most, fetched ahead so that she answers at once on a slow phone */
+const SOON: LineId[] = ['hello', 'goal', 'pan_on_stove', 'poured', 'added', 'gas_on', 'gas_off', 'boiled', 'cup_on_table', 'in_cup', 'fixed', 'oops_no_pan', 'oops_no_amount', 'oops_on_head', 'oops_cold_wait', 'say_again', 'dont_know'];
+
 /** Stands in while the kitchen loads, and for good on a phone that cannot draw it. The words still work. */
 const WORDS_ONLY: Kitchens = {
   show() {}, mood() {},
@@ -59,12 +62,12 @@ export class Play {
   enter(kitchen: Kitchens = WORDS_ONLY) { this.#kitchen = kitchen; kitchen.show(run(this.#view.game.steps).kitchen); this.#arrive(); }
 
   async start(lang: Lang) {
-    this.#voice.lang = lang; this.#set({ lang, started: true }); this.#keep({ lang });
+    this.#voice.lang = lang; this.#set({ lang, started: true }); this.#keep({ lang }); this.#voice.prepare(SOON);
     await this.#ready; await this.#director.say('hello', 'goal');
   }
   speak(lang: Lang) {
     if (lang === this.#view.lang) return;
-    this.#voice.lang = lang; this.#set({ lang }); this.#keep({ lang });
+    this.#voice.lang = lang; this.#set({ lang }); this.#keep({ lang }); this.#voice.prepare(SOON);
     if (this.#view.line) void this.#director.say(this.#view.line);
   }
 

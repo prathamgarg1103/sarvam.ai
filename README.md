@@ -7,8 +7,9 @@ Being built for the Sarvam Year-End Hackathon, 25 to 29 December 2026, in the tr
 ## What works today
 
 - **Level 1, by tapping.** English or Hindi, a live 3D kitchen, a card with a line of Python for each step, accidents, tasting, stars and the Oops album. It needs no key.
-- **Typing to Nani**, in your own words, when the server has a Sarvam key. This part is new: it has passed its tests with pretend answers and has not been tried with the live service yet.
-- **Still being built:** the button to talk (the server already takes a clip), her recorded voice (for now she makes a short mumble and her words are on screen), and Levels 2 to 5.
+- **Typing to Nani**, in your own words, when the server has a Sarvam key.
+- **Her voice**, in English and Hindi: every line she says is recorded with Sarvam's Bulbul.
+- **Still being built:** the button to talk (the server already takes a clip), and Levels 2 to 5.
 
 ## Try typing these
 
@@ -50,7 +51,7 @@ npm run build && npm start
 | Hear the child | Saaras v4 | [`src/server/sarvam.ts`](src/server/sarvam.ts), reached through [`/api/turn`](app/api/turn/route.ts). The button on the screen is being built |
 | Turn words into steps | Sarvam 105B | [`src/server/understand.ts`](src/server/understand.ts), used by the [typing box](src/ui/tell.tsx) |
 | Sort each sentence and double-check details | Sarvam Prism | [`src/server/understand.ts`](src/server/understand.ts), used by the [typing box](src/ui/tell.tsx) |
-| Nani's voice | Bulbul v4 Flash | recording is being built (`scripts/make-voices.ts`). The [player](src/client/speech.ts) is written |
+| Nani's voice | Bulbul v4 Flash | recorded ahead with [`scripts/make-voices.ts`](scripts/make-voices.ts), played by [`src/client/speech.ts`](src/client/speech.ts). Saaras listens back to find bad recordings |
 | First draft of more languages | Sarvam Translate | being built |
 
 No other company's AI runs in the game or makes its voices or translations. The AI only listens: [our own rules](src/game/world.ts) decide what happens, and Nani only says [lines written ahead](src/words/en.ts).
